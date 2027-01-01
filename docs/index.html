@@ -2,57 +2,74 @@
 <html lang="cs">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>YOR · Bezserverový WebRTC Uzel &amp; P2P Barter Tržiště</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
+  <title>YOR · Ministránky, Inzeráty, Osobní JSON &amp; WebRTC P2P</title>
   <style>
     :root {
       --bg:#0b0e14; --panel:#121822; --card:#161e2b; --card2:#1d2738; --line:#29364d;
       --text:#e6edf3; --muted:#8e9db3; --brass:#f0b429; --verd:#52bba2; --ok:#3fb950;
-      --blue:#58a6ff; --err:#f85149;
+      --blue:#58a6ff; --err:#f85149; --purple:#a371f7;
     }
     * { box-sizing:border-box; }
     body {
       margin:0; font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--text);
       background:radial-gradient(1000px 460px at 10% -5%,rgba(82,187,162,.13),transparent 55%),
                  radial-gradient(900px 420px at 90% -5%,rgba(240,180,41,.10),transparent 55%), var(--bg);
+      padding-bottom:env(safe-area-inset-bottom, 16px);
     }
     header {
-      display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
-      padding:13px 22px; background:rgba(18,24,34,.95); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20;
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      padding:calc(12px + env(safe-area-inset-top, 0px)) 18px 12px;
+      background:rgba(18,24,34,.96); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:30;
     }
-    .brand { display:flex; align-items:center; gap:11px; }
-    .logo { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,var(--verd),var(--brass)); color:#0b0e14; font-weight:900; display:grid; place-items:center; font-size:16px; }
-    .brand h1 { margin:0; font-size:16px; }
-    .brand span { font-size:11.5px; color:var(--muted); display:block; }
-    .conn-bar { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .logo { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,var(--verd),var(--brass)); color:#0b0e14; font-weight:900; display:grid; place-items:center; font-size:15px; flex-shrink:0; }
+    .brand h1 { margin:0; font-size:15.5px; }
+    .brand span { font-size:11px; color:var(--muted); display:block; }
+    .conn-bar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
     input, select, textarea {
       background:var(--bg); border:1px solid var(--line); color:var(--text);
       padding:7px 10px; border-radius:7px; font:inherit; font-size:12.5px;
     }
+    textarea.mono { font-family:ui-monospace,Consolas,monospace; font-size:11.5px; }
     .btn {
       background:var(--card2); border:1px solid var(--line); color:var(--text);
-      padding:7px 12px; border-radius:7px; cursor:pointer; font:inherit; font-weight:600;
-      display:inline-flex; align-items:center; gap:6px; font-size:12.5px; text-decoration:none;
+      padding:7px 11px; border-radius:7px; cursor:pointer; font:inherit; font-weight:600;
+      display:inline-flex; align-items:center; gap:5px; font-size:12px; text-decoration:none;
     }
     .btn:hover { border-color:var(--muted); }
     .btn.primary { background:var(--brass); color:#111; border-color:var(--brass); }
     .btn.verd { background:var(--verd); color:#091311; border-color:var(--verd); }
-    .btn.sm { padding:4px 9px; font-size:11.5px; }
-    .badge { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; }
+    .btn.ok { background:var(--ok); color:#08140b; border-color:var(--ok); }
+    .btn.sm { padding:4px 8px; font-size:11px; }
+    .btn.active { border-color:var(--brass); background:rgba(240,180,41,.16); color:var(--brass); }
+    .badge { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:999px; font-size:10.5px; font-weight:700; }
     .badge.ok { background:rgba(63,185,80,.16); color:var(--ok); }
     .badge.verd { background:rgba(82,187,162,.18); color:var(--verd); }
     .badge.brass { background:rgba(240,180,41,.18); color:var(--brass); }
     .badge.blue { background:rgba(88,166,255,.16); color:var(--blue); }
+    .badge.purple { background:rgba(163,113,247,.18); color:var(--purple); }
+    .badge.muted { background:rgba(142,157,179,.15); color:var(--muted); }
 
-    .wrap { max-width:1420px; margin:0 auto; padding:18px 22px 64px; display:grid; grid-template-columns:360px 1fr 355px; gap:16px; }
-    @media(max-width:1160px){ .wrap{ grid-template-columns:1fr; } }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:13px; padding:15px 16px; margin-bottom:14px; }
-    .card h2, .card h3 { margin:0 0 8px; font-size:15px; }
-    label { display:block; font-size:11.5px; color:var(--muted); margin-top:9px; margin-bottom:3px; }
+    .wrap { max-width:1460px; margin:0 auto; padding:16px 18px 64px; display:grid; grid-template-columns:390px 1fr 340px; gap:15px; }
+    @media(max-width:1180px){ .wrap{ grid-template-columns:1fr; padding:12px 12px 72px; } }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:13px; padding:14px 15px; margin-bottom:13px; }
+    .card h2, .card h3 { margin:0 0 8px; font-size:14.5px; }
+    label { display:block; font-size:11.5px; color:var(--muted); margin-top:8px; margin-bottom:3px; }
     .full { width:100%; }
     .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .hint { font-size:11.5px; color:var(--muted); }
-    .item { background:var(--card2); border:1px solid var(--line); border-radius:9px; padding:10px 12px; margin-bottom:9px; }
+    .item { background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:11px 12px; margin-bottom:10px; }
+    .tabs { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px; }
+    .thumbs { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+    .thumb-wrap { position:relative; width:88px; height:66px; border-radius:7px; overflow:hidden; border:1px solid var(--line); background:#080b10; }
+    .thumb-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
+    .thumb-wrap .kb { position:absolute; bottom:2px; left:2px; background:rgba(0,0,0,.75); color:#fff; font-size:9.5px; padding:1px 4px; border-radius:4px; }
+    .thumb-wrap .rm { position:absolute; top:2px; right:2px; background:rgba(248,81,73,.9); color:#fff; border:0; border-radius:4px; font-size:10px; cursor:pointer; padding:1px 4px; }
+    .check-box { display:flex; align-items:center; gap:8px; background:rgba(82,187,162,.09); border:1px solid rgba(82,187,162,.35); padding:9px 11px; border-radius:9px; margin-top:10px; cursor:pointer; }
+    .check-box input { width:17px; height:17px; margin:0; accent-color:var(--verd); }
+    .spec-box { background:rgba(11,14,20,.6); border:1px dashed var(--line); border-radius:9px; padding:10px; margin-top:8px; }
 
     .cycle-card {
       background:linear-gradient(155deg,rgba(82,187,162,.14),rgba(240,180,41,.09));
@@ -64,14 +81,21 @@
       padding:8px 10px; margin-top:6px; font-size:12.5px;
     }
     .chat-log {
-      height:265px; overflow-y:auto; background:var(--bg); border:1px solid var(--line);
+      height:255px; overflow-y:auto; background:var(--bg); border:1px solid var(--line);
       border-radius:9px; padding:10px; display:flex; flex-direction:column; gap:7px; margin-bottom:9px;
     }
     .chat-msg { background:var(--card2); border-radius:8px; padding:7px 10px; font-size:12.5px; }
     .chat-msg.mine { border-left:3px solid var(--brass); }
     .chat-msg.p2p { border-left:3px solid var(--ok); }
     .chat-msg.mix { border-left:3px solid var(--verd); }
-    code { font-family:ui-monospace,Consolas,monospace; font-size:11.5px; background:rgba(255,255,255,.07); padding:1px 5px; border-radius:4px; }
+    code { font-family:ui-monospace,Consolas,monospace; font-size:11px; background:rgba(255,255,255,.07); padding:1px 5px; border-radius:4px; }
+    pre.json-view { background:#080b10; border:1px solid var(--line); border-radius:8px; padding:9px; overflow-x:auto; font-size:11px; color:#c9d1d9; max-height:190px; margin:6px 0 0; }
+
+    /* Modal */
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.72); display:none; place-items:center; z-index:100; padding:16px; }
+    .modal-bg.open { display:grid; }
+    .modal { background:var(--panel); border:1px solid var(--line); border-radius:14px; max-width:560px; width:100%; max-height:88vh; overflow-y:auto; padding:18px 20px; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
   </style>
 </head>
 <body>
@@ -79,36 +103,38 @@
     <div class="brand">
       <div class="logo">YOR</div>
       <div>
-        <h1>YOR · GitHub WebRTC P2P Uzel &amp; AI Barter Kruhy</h1>
-        <span id="id-banner">Generuji lokální post-kvantový trezor…</span>
+        <h1>YOR · Ministránky, Inzeráty &amp; WebRTC P2P</h1>
+        <span id="id-banner">Inicializuji lokální post-kvantový trezor…</span>
       </div>
     </div>
     <div class="conn-bar">
-      <span id="ws-badge" class="badge brass">⏳ Inicializuji…</span>
+      <span id="ws-badge" class="badge brass">⏳ Připojuji…</span>
       <select id="sel-transport" title="Režim WebRTC signalizace">
-        <option value="github-mesh">🌐 GitHub Bezserverová E2EE Mesh (24/7 bez tunelu)</option>
-        <option value="custom-relay">🏠 Vlastní YOR WebRTC Relé Uzel (ws/wss)</option>
+        <option value="github-mesh">🌐 GitHub E2EE Mesh (24/7)</option>
+        <option value="custom-relay">🏠 Vlastní YOR Relé (ws/wss)</option>
       </select>
-      <input id="in-relay-url" style="width:205px;display:none" placeholder="ws://127.0.0.1:9481/ws" title="Adresa vlastního YOR relé uzlu" />
-      <input id="in-camp" value="yor-kladno" style="width:110px" placeholder="Tábor" title="Název komunity / tábora" />
-      <input id="in-camp-key" type="password" value="yor-genesis-2027" style="width:120px" placeholder="Klíč tábora" title="E2EE AES-256-GCM klíč tábora (veřejná relé nevidí žádný obsah)" />
+      <input id="in-relay-url" style="width:180px;display:none" placeholder="ws://127.0.0.1:9481/ws" />
+      <input id="in-camp" value="yor-kladno" style="width:102px" placeholder="Tábor" />
+      <input id="in-camp-key" type="password" value="yor-genesis-2027" style="width:110px" placeholder="Klíč tábora" />
       <button class="btn primary sm" id="btn-connect">🔌 Připojit</button>
-      <button class="btn sm" id="btn-invite" title="Zkopíruje odkaz s táborem a E2EE klíčem pro kámoše">🔗 Pozvat kámoše</button>
+      <button class="btn sm" id="btn-invite">🔗 Pozvat</button>
+      <button class="btn ok sm" id="btn-apk-modal">📱 Android APK</button>
+      <button class="btn verd sm" id="btn-wake-modal" style="display:none">🔔 Probouzení: ⚡</button>
     </div>
   </header>
 
   <main class="wrap">
-    <!-- LEVÝ SLOUPEC: Identita, ZK Region & Publikování Ministránky -->
+    <!-- LEVÝ SLOUPEC: Identita & 3-Režimový Publikátor Ministránek / Inzerátů / Osobního JSON -->
     <section>
       <div class="card">
-        <h3>🛡️ 1. Moje Identita &amp; ZK Maska Polohy</h3>
+        <h3>🛡️ 1. Moje Identita &amp; ZK Poloha</h3>
         <div class="row2">
           <div>
-            <label>Přezdívka / Jméno</label>
+            <label>Jméno / Firma / Přezdívka</label>
             <input id="in-name" class="full" placeholder="např. Jana (Chůva)" />
           </div>
           <div>
-            <label>Skutečný Region (H3)</label>
+            <label>Region (ZK Maska)</label>
             <select id="sel-region" class="full">
               <option value="Kladno">Kladno</option>
               <option value="Praha">Praha</option>
@@ -121,109 +147,239 @@
             </select>
           </div>
         </div>
-        <label>WebRTC Režim Soukromí</label>
-        <select id="sel-privacy" class="full">
-          <option value="p2p-mesh">⚡ P2P WebRTC DataChannel Mesh + E2EE Mixnet záloha</option>
-          <option value="relay-only">🛡️ Strict Mixnet E2EE Relay-Only (maskuje host/srflx IP)</option>
-        </select>
-        <div class="hint" id="decoys-label" style="margin-top:7px">ZK Maska (1 pravý + 4 návnady): —</div>
-      </div>
-
-      <div class="card">
-        <h3>📝 2. Moje Ministránka (Nabízím ↔ Poptávám)</h3>
-        <div class="hint" style="margin-bottom:6px">Rychlé šablony pro okamžitý test uzavření kruhu:</div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px">
-          <button class="btn sm" type="button" onclick="fillPreset('jana')">👶 Chůva → Jídlo (3-kruh)</button>
-          <button class="btn sm" type="button" onclick="fillPreset('petr')">⚡ Elektrikář → Chůva</button>
-          <button class="btn sm" type="button" onclick="fillPreset('lukas')">🥖 Potraviny → Elektrika</button>
-          <button class="btn sm" type="button" onclick="fillPreset('tomas')">💻 IT / Web → Potraviny</button>
-        </div>
-
-        <label>Co umím / nabízím komunitě</label>
-        <textarea id="in-offers" class="full" rows="2" placeholder="např. Hlídání dětí, spolehlivá chůva v Kladně odpoledne"></textarea>
-
-        <label>Co aktuálně potřebuji / poptávám</label>
-        <textarea id="in-needs" class="full" rows="2" placeholder="např. Čerstvé potraviny, pečivo a jídlo z krámku"></textarea>
-
         <div class="row2">
           <div>
-            <label>Min. hodnota (T-CZK)</label>
-            <input id="in-min-val" type="number" class="full" value="1900" />
+            <label>WebRTC Soukromí</label>
+            <select id="sel-privacy" class="full">
+              <option value="p2p-mesh">⚡ P2P DataChannel + E2EE</option>
+              <option value="relay-only">🛡️ Strict E2EE Relay-Only</option>
+            </select>
           </div>
           <div>
-            <label>Férová cena (T-CZK)</label>
-            <input id="in-ref-val" type="number" class="full" value="2100" />
-          </div>
-        </div>
-        <div class="row2">
-          <div>
-            <label>Dojezdový okruh (km)</label>
-            <input id="in-radius" type="number" class="full" value="25" />
-          </div>
-          <div>
-            <label>L3 Expirace (TTL hodin)</label>
-            <select id="sel-ttl" class="full">
-              <option value="1">1 hodina (Efemérní)</option>
-              <option value="24" selected>24 hodin (Heartbeat)</option>
-              <option value="336">14 dní (Odložené AI hledání)</option>
+            <label>Viditelnost stránky</label>
+            <select id="sel-visibility" class="full">
+              <option value="camp">🔒 Šifrovaný tábor (klíč)</option>
+              <option value="public">🌍 Veřejná vizitka (všem)</option>
             </select>
           </div>
         </div>
+      </div>
+
+      <div class="card">
+        <h3>📝 2. Publikovat Ministránku / Inzerát / JSON</h3>
+        <div class="tabs" id="pub-mode-tabs">
+          <button class="btn sm active" type="button" data-mode="page">🏪 Stránka (Podnikání)</button>
+          <button class="btn sm" type="button" data-mode="listing">📢 Inzerát / Barter</button>
+          <button class="btn sm" type="button" data-mode="json">🧬 Osobní JSON (AI)</button>
+        </div>
+
+        <!-- REŽIM A: Stránka (Co dělám / V čem podnikám) -->
+        <div id="form-page">
+          <label>Název stránky / činnosti / řemesla</label>
+          <input id="pg-title" class="full" placeholder="např. Truhlářství Novák · Zakázkový nábytek a opravy" />
+          <label>Co dělám, v čem podnikám, co mohu nabídnout</label>
+          <textarea id="pg-bio" class="full" rows="3" placeholder="Popiš své řemeslo, služby, vybavení dílny, lokální produkci nebo zkušenosti…"></textarea>
+          <label>Klíčová slova / dovednosti (oddělené čárkou)</label>
+          <input id="pg-tags" class="full" placeholder="truhlář, dřevo, kuchyně, opravy, Kladno" />
+        </div>
+
+        <!-- REŽIM B: Inzerát (Nabídka <-> Poptávka pro Barter Kruhy) -->
+        <div id="form-listing" style="display:none">
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">
+            <button class="btn sm" type="button" onclick="fillPreset('jana')">👶 Chůva → Jídlo</button>
+            <button class="btn sm" type="button" onclick="fillPreset('petr')">⚡ Elektrikář → Chůva</button>
+            <button class="btn sm" type="button" onclick="fillPreset('lukas')">🥖 Potraviny → Elektrika</button>
+          </div>
+          <label>Co nabízím (služba / zboží)</label>
+          <textarea id="in-offers" class="full" rows="2" placeholder="např. Hlídání dětí, spolehlivá chůva v Kladně"></textarea>
+          <label>Co poptávám / potřebuji</label>
+          <textarea id="in-needs" class="full" rows="2" placeholder="např. Čerstvé potraviny, pečivo a jídlo z krámku"></textarea>
+        </div>
+
+        <!-- REŽIM C: Osobní JSON na zhodnocení AI -->
+        <div id="form-json" style="display:none">
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">
+            <button class="btn sm" type="button" onclick="fillJsonTemplate('craft')">🛠️ Řemeslník</button>
+            <button class="btn sm" type="button" onclick="fillJsonTemplate('it')">💻 IT / AI</button>
+            <button class="btn sm" type="button" onclick="fillJsonTemplate('farm')">🌾 Hospodář</button>
+          </div>
+          <label>Nadpis profilu</label>
+          <input id="js-title" class="full" placeholder="např. Osobní profil – AI/HW + dílna na Kladensku" />
+          <label>Osobní JSON pro AI zhodnocení (validuje se lokálně)</label>
+          <textarea id="js-raw" class="full mono" rows="7"></textarea>
+          <div id="js-status" class="hint" style="margin-top:3px">JSON připraven</div>
+        </div>
+
+        <!-- Mini obrázky (WebP max 320px, 1-3 ks, celkem < 65 KB) -->
+        <label>Mini obrázky (max 3 ks · auto-komprese WebP ≤ 320 px, ~15 KB/ks)</label>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <input id="in-images" type="file" accept="image/*" multiple style="flex:1;min-width:160px;padding:4px" />
+          <span id="img-budget" class="badge muted">0 / 65 KB</span>
+        </div>
+        <div id="thumbs-preview" class="thumbs"></div>
+
+        <!-- Společné parametry ceny / dosahu / TTL -->
+        <div class="row2">
+          <div>
+            <label>Orientační hodnota (T-CZK)</label>
+            <input id="in-ref-val" type="number" class="full" value="2000" />
+          </div>
+          <div>
+            <label>Dojezd (km) &amp; TTL</label>
+            <div style="display:flex;gap:4px">
+              <input id="in-radius" type="number" value="25" style="width:65px" title="Dojezd v km" />
+              <select id="sel-ttl" style="flex:1">
+                <option value="24">24 h</option>
+                <option value="168">7 dní</option>
+                <option value="336" selected>14 dní</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Klíčový checkbox: Přijímám nabídky (+ volitelná specifikace) -->
+        <label class="check-box">
+          <input id="chk-accept-offers" type="checkbox" checked />
+          <span><strong>Přijímám nabídky</strong> <span class="hint">(umožní ostatním a AI posílat ti návrhy)</span></span>
+        </label>
+        <div id="accept-spec-box" class="spec-box">
+          <div class="row2">
+            <div>
+              <label style="margin-top:0">Filtr nabídek</label>
+              <select id="sel-offer-mode" class="full">
+                <option value="any">Vše relevantní (AI filtr)</option>
+                <option value="specified">Pouze specifikované níže</option>
+              </select>
+            </div>
+            <div>
+              <label style="margin-top:0">Vypořádání</label>
+              <select id="sel-settlement" class="full">
+                <option value="barter+tczk">Barter + T-CZK</option>
+                <option value="barter-only">Čistý barter</option>
+                <option value="tczk-only">T-CZK / Dohoda</option>
+              </select>
+            </div>
+          </div>
+          <label>Specifikace přijímaných nabídek (volitelné)</label>
+          <input id="in-offer-spec" class="full" placeholder="např. potraviny, elektro, IT pomoc, min. 1000 T-CZK…" />
+        </div>
 
         <button class="btn verd full" id="btn-publish" style="margin-top:12px;justify-content:center">
-          🚀 Podepsat &amp; Vyslat do P2P Sítě + L3
+          🚀 Podepsat &amp; Publikovat do P2P Sítě + L3
         </button>
       </div>
     </section>
 
-    <!-- STŘEDNÍ SLOUPEC: AI Nalezené Barterové Kruhy & Aktivní L3 Inzeráty -->
+    <!-- STŘEDNÍ SLOUPEC: Katalog publikovaných stránek / JSONů + AI Barter Kruhy -->
     <section>
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
-          <h2 style="margin:0">🔄 AI Nalezené Směnné Kruhy &amp; Přímé Shody</h2>
-          <div style="display:flex;gap:6px;align-items:center">
-            <button class="btn sm" id="btn-toggle-seeds" type="button">🧪 Demo sousedé: ZAP</button>
-            <span class="badge verd" id="cycles-badge">0 shod</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <div class="tabs" style="margin:0" id="main-view-tabs">
+            <button class="btn sm active" type="button" data-view="catalog">📋 Stránky, Inzeráty &amp; JSONy (<span id="cat-count">0</span>)</button>
+            <button class="btn sm" type="button" data-view="cycles">🔄 AI Barter Kruhy (<span id="cycles-count">0</span>)</button>
           </div>
+          <button class="btn sm" id="btn-toggle-seeds" type="button">🧪 Demo: ZAP</button>
         </div>
-        <div class="hint" style="margin-bottom:10px">
-          Lokální AI vektorový graf přímo v prohlížeči hledá přímé shody (<code>A ↔ B</code>) i vícečlánkové kruhy (<code>A → B → C → A</code>), počítá Nashovo férové vyrovnání v <code>T-CZK</code> a dělí plnění na postupné kroky.
-        </div>
-        <div id="cycles-list"></div>
-      </div>
 
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <h3 style="margin:0">📋 Aktivní L3 Ministránky v Táboře</h3>
-          <span class="hint" id="listings-count">0 nabídek</span>
+        <!-- VIEW 1: Katalog publikovaných ministránek -->
+        <div id="view-catalog">
+          <div class="tabs" id="cat-filters" style="margin-bottom:10px">
+            <button class="btn sm active" data-filter="all">Vše</button>
+            <button class="btn sm" data-filter="page">🏪 Podnikání</button>
+            <button class="btn sm" data-filter="listing">📢 Inzeráty</button>
+            <button class="btn sm" data-filter="json">🧬 Osobní JSON</button>
+            <button class="btn sm" data-filter="public">🌍 Veřejné</button>
+            <button class="btn sm" data-filter="accepting">✅ Přijímá nabídky</button>
+          </div>
+          <div id="catalog-box"></div>
         </div>
-        <div id="listings-box"></div>
+
+        <!-- VIEW 2: AI Barter Kruhy -->
+        <div id="view-cycles" style="display:none">
+          <div class="hint" style="margin-bottom:10px">
+            Lokální AI vektorový graf hledá přímé shody (<code>A ↔ B</code>) i vícečlánkové kruhy (<code>A → B → C → A</code>) nad všemi aktivními inzeráty a stránkami s povoleným příjmem nabídek.
+          </div>
+          <div id="cycles-list"></div>
+        </div>
       </div>
     </section>
 
-    <!-- PRAVÝ SLOUPEC: Živí WebRTC Peery & Šifrovaný P2P Chat -->
+    <!-- PRAVÝ SLOUPEC: WebRTC Peery & Šifrovaný P2P Chat -->
     <section>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <h3 style="margin:0">📡 Připojení Lidé &amp; WebRTC Kanály</h3>
-          <span class="badge blue" id="dc-count">0 P2P kanálů</span>
-        </div>
-        <div class="hint" style="margin-bottom:8px">
-          <code>🟢 WebRTC P2P</code> = přímý prohlížeč-prohlížeč <code>RTCDataChannel</code> bez serveru uprostřed!
+          <h3 style="margin:0">📡 Připojení Lidé &amp; WebRTC</h3>
+          <span class="badge blue" id="dc-count">0 P2P</span>
         </div>
         <div id="peers-box"></div>
       </div>
 
       <div class="card">
-        <h3>💬 E2EE Domluva Tábora (WebRTC P2P + AES-256-GCM)</h3>
+        <h3>💬 E2EE Domluva &amp; Nabídky (WebRTC P2P)</h3>
         <div id="chat-log" class="chat-log"></div>
         <div style="display:flex;gap:6px">
-          <input id="in-chat" class="full" placeholder="Napiš zprávu kámošům přes WebRTC…" />
+          <input id="in-chat" class="full" placeholder="Napiš zprávu nebo reakci na stránku…" />
           <button class="btn primary" id="btn-send-chat">Poslat</button>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- MODAL: Stažení Android APK (pro web prohlížeč) -->
+  <div id="modal-apk" class="modal-bg">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="margin:0">📱 Stáhnout YOR Android App (.apk)</h3>
+        <button class="btn sm" onclick="closeModal('modal-apk')">✕</button>
+      </div>
+      <p class="hint" style="margin-top:0">
+        Nativní Capacitor Android aplikace s bezserverovým WebRTC P2P, kompresí mini obrázků a <strong>duálním probouzením bez Googlu</strong> (Foreground Service WebSocket + úsporný WorkManager každých 15 min).
+      </p>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--card2);padding:12px;border-radius:10px;border:1px solid var(--line)">
+        <div style="flex:1;min-width:200px">
+          <div style="font-weight:700;margin-bottom:6px">YOR Node Android · v0.2.0</div>
+          <div class="hint" style="margin-bottom:10px">Podepsané APK z veřejného repozitáře <code>Swargaloka/YOR-node</code>. Na telefonu povol instalaci z neznámých zdrojů.</div>
+          <a class="btn ok" href="https://github.com/Swargaloka/YOR-node/releases/latest/download/yor-node-android.apk" target="_blank" rel="noopener">
+            ⬇️ Stáhnout yor-node-android.apk
+          </a>
+          <a class="btn sm" style="margin-left:6px" href="https://github.com/Swargaloka/YOR-node/releases" target="_blank" rel="noopener">Všechny verze</a>
+        </div>
+      </div>
+      <div class="hint" style="margin-top:10px">
+        Diagnostika uzlu a Docker self-hosting: <a href="./node.html" style="color:var(--verd)">node.html</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Nativní Android Probouzení (zobrazí se uvnitř APK) -->
+  <div id="modal-wake" class="modal-bg">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="margin:0">🔔 Nastavení probouzení Androidu (0 % Google FCM)</h3>
+        <button class="btn sm" onclick="closeModal('modal-wake')">✕</button>
+      </div>
+      <p class="hint" style="margin-top:0">
+        Vyber, jak má nativní Kotlin služba <code>YorWakePlugin</code> poslouchat zašifrované události tábora, když zamkneš displej:
+      </p>
+      <label>Režim na pozadí</label>
+      <select id="sel-wake-mode" class="full">
+        <option value="foreground">⚡ Živý uzel (Foreground Service OkHttp WSS — probuzení do 2 s)</option>
+        <option value="workmanager">🔋 Úsporný sběrač (WorkManager každých 15 min — bez ikony v liště)</option>
+        <option value="off">⏸️ Vypnuto (jen když je aplikace otevřená)</option>
+      </select>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn verd" id="btn-save-wake">💾 Uložit &amp; Aktivovat službu</button>
+        <button class="btn" id="btn-battery-opt">🔋 Výjimka úspory baterie</button>
+        <button class="btn sm" id="btn-test-notif">🔔 Test notifikace</button>
+      </div>
+      <div id="wake-status-txt" class="hint" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Detail publikované Ministránky / Osobního JSON -->
+  <div id="modal-detail" class="modal-bg">
+    <div class="modal" id="modal-detail-body"></div>
+  </div>
 
   <script>
     const $ = (id) => document.getElementById(id);
@@ -231,10 +387,20 @@
     const randHex = (bytes) => Array.from(crypto.getRandomValues(new Uint8Array(bytes))).map(b => b.toString(16).padStart(2, '0')).join('');
     const hexToBytes = (h) => { const a = new Uint8Array(h.length / 2); for (let i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; };
     const bytesToHex = (u8) => Array.from(u8).map(b => b.toString(16).padStart(2, '0')).join('');
+    const IS_NATIVE_ANDROID = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+
+    window.closeModal = (id) => $(id).classList.remove('open');
+    document.querySelectorAll('.modal-bg').forEach(bg => bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('open'); }));
+
+    if (IS_NATIVE_ANDROID) {
+      $('btn-apk-modal').style.display = 'none';
+      $('btn-wake-modal').style.display = '';
+    }
+    $('btn-apk-modal').onclick = () => $('modal-apk').classList.add('open');
+    $('btn-wake-modal').onclick = () => $('modal-wake').classList.add('open');
 
     // ═══════════════════════════════════════════════════════════════════════════
-    // 1. PURE-JS BIP-340 SCHNORR + WEBCRYPTO AES-256-GCM E2EE SIGNALING ENGINE
-    //    Allows 24/7 serverless WebRTC discovery directly from GitHub Pages!
+    // 1. PURE-JS BIP-340 SCHNORR + WEBCRYPTO AES-256-GCM E2EE ENGINE
     // ═══════════════════════════════════════════════════════════════════════════
     const SECP_P = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2Fn;
     const SECP_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141n;
@@ -294,15 +460,14 @@
       const s = mod(k + e * d, SECP_N);
       return { id, pubkey: pubHex, created_at, kind, tags, content, sig: num32Hex(R[0]) + num32Hex(s) };
     }
-
     async function deriveCampCrypto(camp, campPass) {
-      const material = new TextEncoder().encode(`yor-e2ee-v1:${camp}:${campPass}`);
-      const hash = await sha256Bytes(material);
+      const hash = await sha256Bytes(new TextEncoder().encode(`yor-e2ee-v1:${camp}:${campPass}`));
       const topicTag = 'yor-' + bytesToHex(hash).slice(0, 20);
       const aesKey = await crypto.subtle.importKey('raw', hash, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
-      return { topicTag, aesKey };
+      let bin = '';
+      for (let i = 0; i < hash.length; i++) bin += String.fromCharCode(hash[i]);
+      return { topicTag, aesKey, keyB64: btoa(bin) };
     }
-
     async function encryptCampPayload(aesKey, obj) {
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const plain = new TextEncoder().encode(JSON.stringify(obj));
@@ -313,29 +478,76 @@
       for (let i = 0; i < packed.length; i++) bin += String.fromCharCode(packed[i]);
       return btoa(bin);
     }
-
     async function decryptCampPayload(aesKey, b64) {
       const bin = atob(b64);
       const packed = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) packed[i] = bin.charCodeAt(i);
-      const iv = packed.slice(0, 12);
-      const ct = packed.slice(12);
-      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: packed.slice(0, 12) }, aesKey, packed.slice(12));
       return JSON.parse(new TextDecoder().decode(plain));
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
-    // 2. IN-BROWSER YOR SEMANTIC BARTER CYCLE MATCHER (1:1 & 3..6-HOP LOOPS)
+    // 2. MINI-IMAGE COMPRESSOR (WebP <= 320px, max 3 images, total <= 65 KB)
+    // ═══════════════════════════════════════════════════════════════════════════
+    let draftImages = []; // [{ dataUrl, kb }]
+    function renderDraftThumbs() {
+      const totalKb = draftImages.reduce((s, x) => s + x.kb, 0);
+      $('img-budget').textContent = `${totalKb.toFixed(1)} / 65 KB`;
+      $('img-budget').className = 'badge ' + (totalKb > 65 ? 'brass' : 'ok');
+      $('thumbs-preview').innerHTML = draftImages.map((img, i) => `
+        <div class="thumb-wrap">
+          <img src="${img.dataUrl}" alt="náhled" />
+          <span class="kb">${img.kb.toFixed(1)} KB</span>
+          <button class="rm" type="button" onclick="removeDraftImage(${i})">✕</button>
+        </div>`).join('');
+    }
+    window.removeDraftImage = (i) => { draftImages.splice(i, 1); renderDraftThumbs(); };
+
+    async function compressImageFile(file) {
+      const bitmap = await createImageBitmap(file);
+      const maxDim = 320;
+      const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+      const w = Math.max(1, Math.round(bitmap.width * scale));
+      const h = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(bitmap, 0, 0, w, h);
+      let q = 0.65;
+      let dataUrl = canvas.toDataURL('image/webp', q);
+      if (!dataUrl.startsWith('data:image/webp')) dataUrl = canvas.toDataURL('image/jpeg', 0.62);
+      while ((dataUrl.length * 0.75) / 1024 > 22 && q > 0.25) {
+        q -= 0.12;
+        dataUrl = canvas.toDataURL('image/webp', q);
+      }
+      const kb = (dataUrl.length * 0.75) / 1024;
+      return { dataUrl, kb };
+    }
+
+    $('in-images').onchange = async (ev) => {
+      const files = Array.from(ev.target.files || []).slice(0, 3 - draftImages.length);
+      for (const f of files) {
+        try {
+          const comp = await compressImageFile(f);
+          if (draftImages.length < 3) draftImages.push(comp);
+        } catch {}
+      }
+      ev.target.value = '';
+      renderDraftThumbs();
+    };
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // 3. IN-BROWSER SEMANTIC AI EVALUATOR & BARTER CYCLE MATCHER
     // ═══════════════════════════════════════════════════════════════════════════
     const CONCEPT_CLUSTERS = [
-      ['CONCEPT_ELECTRICIAN', ['elektrik', 'rozvod', 'zasuvk', 'jistic', 'kabel', 'elektro', 'svetl', 'lamp', 'reviz', 'wiring']],
-      ['CONCEPT_CHILDCARE', ['chuva', 'hlidan', 'deti', 'pohlidat', 'skolk', 'doucovan', 'hlidat', 'babysit']],
-      ['CONCEPT_GROCERIES', ['jidlo', 'potravin', 'kramek', 'pecivo', 'chleb', 'zelenin', 'ovoce', 'vejce', 'med', 'maso', 'nakup', 'food']],
-      ['CONCEPT_CONSTRUCTION', ['stavb', 'zednik', 'omitk', 'obklad', 'beton', 'strech', 'drevo', 'truhl', 'tesar', 'malir', 'sadrokarton']],
-      ['CONCEPT_TRANSPORT', ['odvoz', 'dodavk', 'stehovan', 'doprav', 'auto', 'prives', 'ridic', 'kurir']],
-      ['CONCEPT_MECHANIC', ['automechanik', 'oprav', 'servis', 'pneu', 'brzd', 'motor', 'kolo', 'seka']],
-      ['CONCEPT_SOFTWARE_IT', ['programator', 'vyvoj', 'web', 'rust', 'aplikac', 'pocitac', 'server', 'sit', 'ai', 'grafik', 'design', 'automatiz']],
-      ['CONCEPT_ENERGY', ['solar', 'fotovoltaik', 'elektrarn', 'bateri', 'kwh', 'energie', 'paliv', 'briket']],
+      ['CONCEPT_ELECTRICIAN', ['elektrik', 'rozvod', 'zasuvk', 'jistic', 'kabel', 'elektro', 'svetl', 'reviz']],
+      ['CONCEPT_CHILDCARE', ['chuva', 'hlidan', 'deti', 'pohlidat', 'skolk', 'doucovan', 'hlidat']],
+      ['CONCEPT_GROCERIES', ['jidlo', 'potravin', 'kramek', 'pecivo', 'chleb', 'zelenin', 'ovoce', 'vejce', 'med', 'maso', 'nakup']],
+      ['CONCEPT_CONSTRUCTION', ['stavb', 'zednik', 'omitk', 'obklad', 'beton', 'strech', 'drevo', 'truhl', 'tesar', 'malir', 'nabytek']],
+      ['CONCEPT_TRANSPORT', ['odvoz', 'dodavk', 'stehovan', 'doprav', 'auto', 'prives', 'ridic']],
+      ['CONCEPT_MECHANIC', ['automechanik', 'oprav', 'servis', 'pneu', 'brzd', 'motor', 'kolo', 'diln']],
+      ['CONCEPT_SOFTWARE_IT', ['programator', 'vyvoj', 'web', 'rust', 'aplikac', 'pocitac', 'server', 'sit', 'ai', 'grafik', 'gpu', 'automatiz']],
+      ['CONCEPT_ENERGY', ['solar', 'fotovoltaik', 'elektrarn', 'bateri', 'kwh', 'energie', 'paliv']],
       ['CONCEPT_GARDEN', ['zahrad', 'sekan', 'strom', 'kompost', 'sazen', 'orat', 'traktor']],
     ];
     const REGION_COORDS = {
@@ -345,8 +557,8 @@
     };
     const ALL_REGIONS = ['Kladno', 'Praha', 'Slaný', 'Beroun', 'Rakovník', 'Plzeň', 'Brno', 'Liberec', 'Olomouc', 'Pardubice'];
 
-    function fnvHash32(str, seed = 0x811c9dc5) {
-      let h = seed >>> 0;
+    function fnvHash32(str) {
+      let h = 0x811c9dc5 >>> 0;
       for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
       return h >>> 0;
     }
@@ -359,9 +571,7 @@
       const project = (tok, w) => {
         for (let s = 0; s < 6; s++) {
           const h = fnvHash32(tok + '#' + s);
-          const idx = h % dim;
-          const sign = ((h >>> 16) & 1) === 0 ? 1 : -1;
-          vec[idx] += sign * w;
+          vec[h % dim] += (((h >>> 16) & 1) === 0 ? 1 : -1) * w;
         }
       };
       for (const [cid, stems] of CONCEPT_CLUSTERS) if (stems.some(st => norm.includes(st))) project(cid, 6.0);
@@ -383,14 +593,27 @@
       if (!ca || !cb) return true;
       return Math.hypot((ca[0] - cb[0]) * 111.32, (ca[1] - cb[1]) * 71.5) <= Math.max(Number(radA) || 25, Number(radB) || 25);
     }
-    function findBarterCyclesBrowser(listings, maxDepth = 5, minCosine = 0.50) {
-      if (!Array.isArray(listings) || listings.length < 2) return [];
-      const enriched = listings.map(it => ({
+
+    function pageToOfferText(p) {
+      if (p.pageType === 'listing') return p.offersText || '';
+      if (p.pageType === 'json') return `${p.title || ''} ${JSON.stringify(p.profileJson || {})}`;
+      return `${p.title || ''} ${p.bio || ''} ${(p.tags || []).join(' ')}`;
+    }
+    function pageToNeedText(p) {
+      if (p.pageType === 'listing') return p.needsText || '';
+      if (p.acceptOffers && p.offerSpec) return p.offerSpec;
+      if (p.pageType === 'json' && p.profileJson?.looking_for) return String(p.profileJson.looking_for);
+      return '';
+    }
+
+    function findBarterCyclesBrowser(pages, maxDepth = 5, minCosine = 0.50) {
+      const eligible = (pages || []).filter(p => p.acceptOffers !== false && pageToOfferText(p).trim() && pageToNeedText(p).trim());
+      if (eligible.length < 2) return [];
+      const enriched = eligible.map(it => ({
         ...it,
-        offerVec: embedText(it.offersText),
-        needVec: embedText(it.needsText),
-        minVal: Math.max(0, Number(it.minValT) || Number(it.refValT) || 500),
-        refVal: Math.max(0, Number(it.refValT) || Number(it.minValT) || 500),
+        offerVec: embedText(pageToOfferText(it)),
+        needVec: embedText(pageToNeedText(it)),
+        refVal: Math.max(100, Number(it.refValT) || 1500),
       }));
       const n = enriched.length;
       const adj = Array.from({ length: n }, () => []);
@@ -423,30 +646,25 @@
                 const k = path.length, legs = [], net = new Array(k).fill(0);
                 for (let i = 0; i < k; i++) {
                   const P = enriched[path[i]], R = enriched[path[(i + 1) % k]];
-                  const fv = Math.round((P.minVal + P.refVal) / 2);
-                  net[i] += fv; net[(i + 1) % k] -= fv;
-                  legs.push({
-                    providerName: P.authorName, receiverName: R.authorName,
-                    serviceOffered: P.offersText, agreedValueTCzk: fv, similarity: edge.sim,
-                  });
+                  net[i] += P.refVal; net[(i + 1) % k] -= P.refVal;
+                  legs.push({ providerName: P.authorName, receiverName: R.authorName, serviceOffered: P.title || P.offersText, agreedValueTCzk: P.refVal, similarity: [...sims, edge.sim][i] });
                 }
                 const deb = [], cred = [], topups = [];
                 for (let i = 0; i < k; i++) {
-                  if (net[i] < -0.5) deb.push({ idx: i, amt: -net[i] });
-                  else if (net[i] > 0.5) cred.push({ idx: i, amt: net[i] });
+                  if (net[i] < -1) deb.push({ idx: i, amt: -net[i] });
+                  else if (net[i] > 1) cred.push({ idx: i, amt: net[i] });
                 }
                 let di = 0, ci = 0;
                 while (di < deb.length && ci < cred.length) {
                   const pay = Math.min(deb[di].amt, cred[ci].amt);
-                  if (pay > 0.5) topups.push({ payerName: enriched[path[deb[di].idx]].authorName, payeeName: enriched[path[cred[ci].idx]].authorName, amountTCzk: Math.round(pay), currency: 'T-CZK' });
+                  if (pay > 1) topups.push({ payerName: enriched[path[deb[di].idx]].authorName, payeeName: enriched[path[cred[ci].idx]].authorName, amountTCzk: Math.round(pay), currency: 'T-CZK' });
                   deb[di].amt -= pay; cred[ci].amt -= pay;
-                  if (deb[di].amt <= 0.5) di++; if (cred[ci].amt <= 0.5) ci++;
+                  if (deb[di].amt <= 1) di++; if (cred[ci].amt <= 1) ci++;
                 }
                 const allSims = [...sims, edge.sim];
                 out.push({
                   id: 'loop-' + fnvHash32(key).toString(16).padStart(8, '0'),
-                  hopCount: k,
-                  kind: k === 2 ? 'Přímá směna 1:1' : `Kruhový barter (${k} účastníci)`,
+                  hopCount: k, kind: k === 2 ? 'Přímá směna 1:1' : `Kruhový barter (${k} účastníci)`,
                   legs, topups, progressiveChunks: k >= 3 ? 4 : 2,
                   avgConfidence: allSims.reduce((a, b) => a + b, 0) / allSims.length,
                 });
@@ -458,14 +676,15 @@
           }
         }
       }
-      return out.sort((a, b) => (b.avgConfidence * (1 + 0.08 * Math.log(b.hopCount))) - (a.avgConfidence * (1 + 0.08 * Math.log(a.hopCount))));
+      return out.sort((a, b) => b.avgConfidence - a.avgConfidence);
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
-    // 3. LOCAL VAULT, STATE & MULTI-TRANSPORT WEBRTC MESH
+    // 4. VAULT, FORM MODES & DEMO CARDS
     // ═══════════════════════════════════════════════════════════════════════════
     const PUBLIC_RELAYS = ['wss://nos.lol', 'wss://relay.damus.io', 'wss://relay.primal.net'];
-    const saved = JSON.parse(localStorage.getItem('yor_p2p_vault_v2') || '{}');
+    const PUBLIC_CATALOG_TOPIC = 'yor-public-catalog-v1';
+    const saved = JSON.parse(localStorage.getItem('yor_p2p_vault_v3') || '{}');
     let nostrPriv = saved.nostrPriv || randHex(32);
     if (BigInt('0x' + nostrPriv) === 0n || BigInt('0x' + nostrPriv) >= SECP_N) nostrPriv = randHex(31) + '01';
     const nostrPub = num32Hex(ptMul(BigInt('0x' + nostrPriv))[0]);
@@ -474,112 +693,172 @@
 
     const qs = new URLSearchParams(location.search);
     const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
-    const isGithubHost = location.hostname.endsWith('github.io') || location.protocol === 'https:';
-
     $('in-name').value = saved.name || ('Člen-' + MY_PSEUDONYM.slice(4, 8));
     if (saved.region) $('sel-region').value = saved.region;
-    if (saved.offers) $('in-offers').value = saved.offers;
-    if (saved.needs) $('in-needs').value = saved.needs;
     $('in-camp').value = qs.get('camp') || saved.camp || 'yor-kladno';
     $('in-camp-key').value = hashParams.get('key') || saved.campKey || 'yor-genesis-2027';
-
-    const defaultTransport = qs.get('mode') || saved.transport || (isGithubHost ? 'github-mesh' : 'github-mesh');
-    $('sel-transport').value = defaultTransport;
+    $('sel-transport').value = qs.get('mode') || saved.transport || 'github-mesh';
     $('in-relay-url').value = qs.get('relay') || saved.relayUrl || 'ws://127.0.0.1:9481/ws';
     $('in-relay-url').style.display = $('sel-transport').value === 'custom-relay' ? '' : 'none';
-    $('sel-transport').onchange = () => {
-      $('in-relay-url').style.display = $('sel-transport').value === 'custom-relay' ? '' : 'none';
-    };
+    $('sel-transport').onchange = () => { $('in-relay-url').style.display = $('sel-transport').value === 'custom-relay' ? '' : 'none'; };
+    $('sel-wake-mode').value = saved.wakeMode || 'foreground';
+    $('id-banner').textContent = `Pseudonym: ${MY_PSEUDONYM}${IS_NATIVE_ANDROID ? ' · Android Nativní Uzel' : ' · WebRTC P2P Uzel'}`;
 
-    const myDecoys = (() => {
-      const real = $('sel-region').value;
-      const others = ALL_REGIONS.filter(r => r !== real).slice(0, 4);
-      return [real, ...others].sort();
-    })();
-    $('id-banner').textContent = `Pseudonym: ${MY_PSEUDONYM} · E2EE WebRTC P2P uzel`;
-    $('decoys-label').textContent = `ZK Maska (1 pravý + 4 návnady): ${myDecoys.join(' · ')}`;
-
+    let pubMode = 'page';
+    let activeFilter = 'all';
     let showDemoSeeds = saved.showDemoSeeds !== undefined ? saved.showDemoSeeds : true;
-    const DEMO_LISTINGS = [
+
+    const DEMO_PAGES = [
       {
-        id: 'l3-seed-lukas', peerId: 'seed-lukas', authorName: 'Lukáš (Krámek & Stavba)',
-        pseudonym: 'yor1a8f3c20190kladno01', region: 'Kladno', radiusKm: 25,
-        offersText: 'Potraviny, čerstvé pečivo, zelenina a jídlo z krámku',
-        needsText: 'Hledám elektrikáře na zapojení rozvodů a jističů v domě',
-        minValT: 1900, refValT: 2100, authorTau: 5.4, ttlHours: 24, isSeed: true,
+        id: 'seed-truhlar-kladno', peerId: 'seed-truhlar', pageType: 'page', visibility: 'public',
+        authorName: 'Martin · Truhlářství Kladno', pseudonym: 'yor1truhlar001', region: 'Kladno', radiusKm: 30,
+        title: 'Zakázkový nábytek, opravy dveří a dřevostavby',
+        bio: 'Malá rodinná dílna u Kladna. Vyrábím stoly z masivu, police, pergoly a opravuji starší okna. Přijímám T-CZK i přímý barter za elektro práce nebo potraviny.',
+        tags: ['truhlář', 'dřevo', 'nábytek', 'opravy'], refValT: 2500, acceptOffers: true, offerMode: 'specified',
+        settlement: 'barter+tczk', offerSpec: 'Elektrikář na revizi dílny nebo domácí potraviny', images: [], isSeed: true,
       },
       {
-        id: 'l3-seed-petr', peerId: 'seed-petr', authorName: 'Petr (Elektrikář)',
-        pseudonym: 'yor1b7e4911200kladno02', region: 'Kladno', radiusKm: 25,
-        offersText: 'Elektrikář — domovní rozvody, zásuvky, revize elektřiny',
-        needsText: 'Potřebuji chůvu na hlídání dětí nebo odvoz dodávkou',
-        minValT: 2200, refValT: 2400, authorTau: 6.8, ttlHours: 24, isSeed: true,
+        id: 'seed-lukas-listing', peerId: 'seed-lukas', pageType: 'listing', visibility: 'camp',
+        authorName: 'Lukáš (Krámek)', pseudonym: 'yor1lukas002', region: 'Kladno', radiusKm: 25,
+        title: 'Potraviny a pečivo z krámku ↔ Hledám elektrikáře',
+        offersText: 'Potraviny, čerstvé pečivo, zelenina a jídlo z krámku',
+        needsText: 'Hledám elektrikáře na zapojení rozvodů a jističů v domě',
+        refValT: 2100, acceptOffers: true, offerMode: 'specified', settlement: 'barter+tczk',
+        offerSpec: 'Elektrikář, rozvody', images: [], isSeed: true,
+      },
+      {
+        id: 'seed-petr-json', peerId: 'seed-petr', pageType: 'json', visibility: 'public',
+        authorName: 'Petr (Elektro & AI uzel)', pseudonym: 'yor1petr003', region: 'Kladno', radiusKm: 25,
+        title: 'Osobní AI JSON · Elektrikář + domácí GPU server',
+        profileJson: {
+          schema: 'yor.profile.v1',
+          skills: ['elektrikář', 'domovní rozvody', 'revize', 'solární elektrárny'],
+          assets: ['měřicí technika', 'RTX 3090 24GB pro YOR DePIN'],
+          availability: 'víkendy a odpoledne',
+          looking_for: 'hlídání dětí, chůva nebo čerstvé potraviny',
+        },
+        refValT: 2300, acceptOffers: true, offerMode: 'any', settlement: 'barter+tczk',
+        offerSpec: 'Hlídání dětí, chůva nebo potraviny', images: [], isSeed: true,
       },
     ];
 
-    // Serverless Mesh State
-    const meshPeers = new Map();     // peerId -> peerObj
-    const meshListings = new Map();  // listingId -> listingObj
-    const meshRevoked = new Set();   // listingId
-    const meshApprovals = new Map(); // cycleId -> Map(peerId -> name)
-    const seenMsgIds = new Set();
-    let activeRelaySockets = [];
-    let campCrypto = null;
-    let customWs = null;
-    let heartbeatTimer = null;
-    let lastServerState = null;
-
-    // WebRTC PeerConnections: remotePeerId -> { pc, dc, open, pendingCandidates }
-    const rtcPeers = new Map();
-
-    function saveVault() {
-      localStorage.setItem('yor_p2p_vault_v2', JSON.stringify({
-        nostrPriv, pseudonym: MY_PSEUDONYM,
-        name: $('in-name').value.trim(), region: $('sel-region').value,
-        transport: $('sel-transport').value, relayUrl: $('in-relay-url').value.trim(),
-        camp: $('in-camp').value.trim(), campKey: $('in-camp-key').value,
-        offers: $('in-offers').value, needs: $('in-needs').value, showDemoSeeds,
-      }));
-    }
-
-    function myProfile() {
-      const real = $('sel-region').value;
-      const decoys = [real, ...ALL_REGIONS.filter(r => r !== real).slice(0, 4)].sort();
-      return {
-        peerId: myPeerId,
-        name: $('in-name').value.trim() || 'Anonym',
-        pseudonym: MY_PSEUDONYM,
-        region: real,
-        decoys,
-        tau: 4.5,
-        lastSeen: Date.now(),
+    // Switch publisher mode tabs
+    document.querySelectorAll('#pub-mode-tabs button').forEach(btn => {
+      btn.onclick = () => {
+        pubMode = btn.dataset.mode;
+        document.querySelectorAll('#pub-mode-tabs button').forEach(b => b.classList.toggle('active', b === btn));
+        $('form-page').style.display = pubMode === 'page' ? '' : 'none';
+        $('form-listing').style.display = pubMode === 'listing' ? '' : 'none';
+        $('form-json').style.display = pubMode === 'json' ? '' : 'none';
       };
-    }
+    });
+
+    // Switch center view tabs
+    document.querySelectorAll('#main-view-tabs button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#main-view-tabs button').forEach(b => b.classList.toggle('active', b === btn));
+        $('view-catalog').style.display = btn.dataset.view === 'catalog' ? '' : 'none';
+        $('view-cycles').style.display = btn.dataset.view === 'cycles' ? '' : 'none';
+      };
+    });
+
+    // Catalog filters
+    document.querySelectorAll('#cat-filters button').forEach(btn => {
+      btn.onclick = () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('#cat-filters button').forEach(b => b.classList.toggle('active', b === btn));
+        renderAll();
+      };
+    });
+
+    $('chk-accept-offers').onchange = () => {
+      $('accept-spec-box').style.display = $('chk-accept-offers').checked ? '' : 'none';
+    };
 
     window.fillPreset = (key) => {
       if (key === 'jana') {
         $('in-name').value = 'Jana (Chůva)'; $('sel-region').value = 'Kladno';
         $('in-offers').value = 'Hlídání dětí, spolehlivá chůva v Kladně';
         $('in-needs').value = 'Čerstvé potraviny, pečivo a jídlo z krámku';
-        $('in-min-val').value = 1900; $('in-ref-val').value = 2100;
+        $('in-ref-val').value = 2100;
       } else if (key === 'petr') {
         $('in-name').value = 'Petr (Elektrikář)'; $('sel-region').value = 'Kladno';
         $('in-offers').value = 'Elektrikář — domovní rozvody, zásuvky, revize elektřiny';
         $('in-needs').value = 'Potřebuji chůvu na hlídání dětí nebo odvoz dodávkou';
-        $('in-min-val').value = 2200; $('in-ref-val').value = 2400;
+        $('in-ref-val').value = 2300;
       } else if (key === 'lukas') {
         $('in-name').value = 'Lukáš (Krámek)'; $('sel-region').value = 'Kladno';
         $('in-offers').value = 'Potraviny, čerstvé pečivo, zelenina a jídlo z krámku';
         $('in-needs').value = 'Hledám elektrikáře na zapojení rozvodů a jističů v domě';
-        $('in-min-val').value = 1900; $('in-ref-val').value = 2100;
-      } else if (key === 'tomas') {
-        $('in-name').value = 'Tomáš (Programátor)'; $('sel-region').value = 'Praha';
-        $('in-offers').value = 'Tvorba webu, AI automatizace a oprava počítače';
-        $('in-needs').value = 'Domácí potraviny, med, zelenina nebo truhlář';
-        $('in-min-val').value = 2000; $('in-ref-val').value = 2400;
+        $('in-ref-val').value = 2100;
       }
       saveVault();
     };
+
+    window.fillJsonTemplate = (tpl) => {
+      const templates = {
+        craft: {
+          title: 'Řemeslný profil – dílna & dodávka',
+          json: { schema: 'yor.profile.v1', skills: ['truhlářství', 'montáže', 'drobné opravy'], assets: ['dodávka 3.5t', 'vybavená dílna'], availability: 'Po–Pá odpoledne', looking_for: 'elektro práce, účetnictví nebo domácí potraviny' },
+        },
+        it: {
+          title: 'IT & AI Profil – Rust / Web / Lokální LLM',
+          json: { schema: 'yor.profile.v1', skills: ['programování', 'tvorba webu', 'AI automatizace', 'Linux/Docker'], assets: ['lokální GPU uzel'], availability: 'flexibilní online i osobně', looking_for: 'řemeslné práce na domě, potraviny, med, ovoce' },
+        },
+        farm: {
+          title: 'Komunitní hospodář – přebytky ze zahrady',
+          json: { schema: 'yor.profile.v1', skills: ['pěstování zeleniny', 'včelařství', 'zpracování ovoce'], assets: ['sklep', 'přebytky medu a vajec'], availability: 'celý týden po domluvě', looking_for: 'oprava traktůrku, elektro nebo odvoz materiálu' },
+        },
+      };
+      const t = templates[tpl] || templates.craft;
+      $('js-title').value = t.title;
+      $('js-raw').value = JSON.stringify(t.json, null, 2);
+      validateJsonInput();
+    };
+    function validateJsonInput() {
+      try {
+        JSON.parse($('js-raw').value);
+        $('js-status').textContent = '✅ Platný JSON (připraven k AI zhodnocení)';
+        $('js-status').style.color = 'var(--ok)';
+        return true;
+      } catch (e) {
+        $('js-status').textContent = '⚠️ Chyba v JSON syntaxi: ' + e.message;
+        $('js-status').style.color = 'var(--err)';
+        return false;
+      }
+    }
+    $('js-raw').oninput = validateJsonInput;
+    fillJsonTemplate('it');
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // 5. NETWORKING: E2EE CAMP SWARM + PUBLIC CATALOG + WEBRTC DATACHANNELS
+    // ═══════════════════════════════════════════════════════════════════════════
+    const meshPeers = new Map();
+    const meshPages = new Map();     // pageId -> yor.page.v1
+    const meshRevoked = new Set();
+    const meshApprovals = new Map();
+    const seenMsgIds = new Set();
+    const rtcPeers = new Map();
+    let activeRelaySockets = [];
+    let campCrypto = null;
+    let customWs = null;
+    let heartbeatTimer = null;
+
+    function saveVault() {
+      localStorage.setItem('yor_p2p_vault_v3', JSON.stringify({
+        nostrPriv, pseudonym: MY_PSEUDONYM,
+        name: $('in-name').value.trim(), region: $('sel-region').value,
+        transport: $('sel-transport').value, relayUrl: $('in-relay-url').value.trim(),
+        camp: $('in-camp').value.trim(), campKey: $('in-camp-key').value,
+        wakeMode: $('sel-wake-mode').value, showDemoSeeds,
+      }));
+    }
+
+    function myProfile() {
+      const real = $('sel-region').value;
+      const decoys = [real, ...ALL_REGIONS.filter(r => r !== real).slice(0, 4)].sort();
+      return { peerId: myPeerId, name: $('in-name').value.trim() || 'Anonym', pseudonym: MY_PSEUDONYM, region: real, decoys, tau: 4.5, lastSeen: Date.now() };
+    }
 
     function appendChat(author, text, cls, label) {
       const div = document.createElement('div');
@@ -592,98 +871,62 @@
       $('chat-log').scrollTop = $('chat-log').scrollHeight;
     }
 
-    // Send encrypted signaling envelope over either GitHub Serverless Swarm or Custom Relay
-    async function sendSignaling(payloadObj) {
-      const mode = $('sel-transport').value;
-      if (mode === 'custom-relay') {
+    async function sendSignaling(payloadObj, isPublicCatalog = false) {
+      if ($('sel-transport').value === 'custom-relay' && !isPublicCatalog) {
         if (customWs && customWs.readyState === 1) customWs.send(JSON.stringify(payloadObj));
         return;
       }
-      if (!campCrypto) return;
       const env = { ...payloadObj, msgId: randHex(10), fromPeerId: myPeerId, ts: Date.now() };
       seenMsgIds.add(env.msgId);
-      const ct = await encryptCampPayload(campCrypto.aesKey, env);
-      const ev = await signNostrEvent(nostrPriv, nostrPub, 24242, [['t', campCrypto.topicTag]], ct);
-      const frame = JSON.stringify(['EVENT', ev]);
-      for (const s of activeRelaySockets) {
-        if (s.readyState === 1) { try { s.send(frame); } catch {} }
+
+      let ev;
+      if (isPublicCatalog) {
+        // Public business card / open profile (kind 24243 on PUBLIC_CATALOG_TOPIC, no camp key required!)
+        ev = await signNostrEvent(nostrPriv, nostrPub, 24243, [['t', PUBLIC_CATALOG_TOPIC]], JSON.stringify(env));
+      } else {
+        if (!campCrypto) return;
+        const ct = await encryptCampPayload(campCrypto.aesKey, env);
+        ev = await signNostrEvent(nostrPriv, nostrPub, 24242, [['t', campCrypto.topicTag]], ct);
       }
+      const frame = JSON.stringify(['EVENT', ev]);
+      for (const s of activeRelaySockets) if (s.readyState === 1) { try { s.send(frame); } catch {} }
     }
 
     function broadcastOverDataChannels(obj) {
       const raw = JSON.stringify(obj);
       let count = 0;
       for (const e of rtcPeers.values()) {
-        if (e.open && e.dc && e.dc.readyState === 'open') {
-          try { e.dc.send(raw); count++; } catch {}
-        }
+        if (e.open && e.dc && e.dc.readyState === 'open') { try { e.dc.send(raw); count++; } catch {} }
       }
       return count;
     }
 
-    function sanitizeCandidate(candStr) {
-      if ($('sel-privacy').value !== 'relay-only') return true;
-      const l = String(candStr || '').toLowerCase();
-      return !(l.includes('typ host') || l.includes('typ srflx') || l.includes('typ prflx'));
-    }
-
-    // ── WebRTC RTCPeerConnection + RTCDataChannel ──
     function getOrCreateRtcPeer(remotePeerId, forceInitiator = null) {
       if (remotePeerId === myPeerId || $('sel-privacy').value === 'relay-only') return null;
       if (rtcPeers.has(remotePeerId)) return rtcPeers.get(remotePeerId);
-
-      // Deterministic initiator prevents SDP Offer/Offer glare!
       const initiator = forceInitiator !== null ? forceInitiator : (myPeerId < remotePeerId);
-      const pc = new RTCPeerConnection({
-        iceServers: [
-          { urls: 'stun:stun.cloudflare.com:3478' },
-          { urls: 'stun:stun.l.google.com:19302' },
-        ],
-      });
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }, { urls: 'stun:stun.l.google.com:19302' }] });
       const entry = { pc, dc: null, open: false, pendingCandidates: [] };
       rtcPeers.set(remotePeerId, entry);
 
       pc.onicecandidate = (ev) => {
-        if (ev.candidate && sanitizeCandidate(ev.candidate.candidate)) {
-          sendSignaling({
-            type: 'webrtc-signal',
-            targetPeerId: remotePeerId,
-            signal: { candidate: ev.candidate.candidate, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex },
-          });
+        if (ev.candidate) {
+          sendSignaling({ type: 'webrtc-signal', targetPeerId: remotePeerId, signal: { candidate: ev.candidate.candidate, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex } });
         }
       };
-
       const bindDc = (channel) => {
         entry.dc = channel;
         channel.onopen = () => {
           entry.open = true;
           renderAll();
-          const peerName = meshPeers.get(remotePeerId)?.name || remotePeerId;
-          appendChat('WebRTC Mesh', `Navázán přímý šifrovaný P2P DataChannel s: ${peerName}!`, 'p2p', '🟢 DTLS P2P');
-          // Sync our L3 listings & approvals directly peer-to-peer!
-          channel.send(JSON.stringify({
-            kind: 'p2p-sync',
-            peer: myProfile(),
-            listings: [...meshListings.values()],
-            revoked: [...meshRevoked],
-          }));
+          channel.send(JSON.stringify({ kind: 'p2p-sync', peer: myProfile(), pages: [...meshPages.values()], revoked: [...meshRevoked] }));
         };
         channel.onclose = () => { entry.open = false; renderAll(); };
-        channel.onmessage = (ev) => {
-          try {
-            const m = JSON.parse(ev.data);
-            handlePeerDataMessage(remotePeerId, m, true);
-          } catch {}
-        };
+        channel.onmessage = (ev) => { try { handlePeerData(remotePeerId, JSON.parse(ev.data), true); } catch {} };
       };
-
       if (initiator) {
-        const dc = pc.createDataChannel('yor-barter-p2p', { ordered: true });
-        bindDc(dc);
-        pc.createOffer()
-          .then(offer => pc.setLocalDescription(offer))
-          .then(() => sendSignaling({ type: 'webrtc-signal', targetPeerId: remotePeerId, signal: { sdp: pc.localDescription } }))
-          .catch(() => {});
+        bindDc(pc.createDataChannel('yor-barter-p2p', { ordered: true }));
+        pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => sendSignaling({ type: 'webrtc-signal', targetPeerId: remotePeerId, signal: { sdp: pc.localDescription } })).catch(() => {});
       } else {
         pc.ondatachannel = (ev) => bindDc(ev.channel);
       }
@@ -697,327 +940,303 @@
       try {
         if (signal.sdp) {
           await entry.pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
-          while (entry.pendingCandidates.length) {
-            const c = entry.pendingCandidates.shift();
-            await entry.pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
-          }
+          while (entry.pendingCandidates.length) await entry.pc.addIceCandidate(new RTCIceCandidate(entry.pendingCandidates.shift())).catch(() => {});
           if (signal.sdp.type === 'offer') {
             const ans = await entry.pc.createAnswer();
             await entry.pc.setLocalDescription(ans);
             await sendSignaling({ type: 'webrtc-signal', targetPeerId: fromPeerId, signal: { sdp: entry.pc.localDescription } });
           }
         } else if (signal.candidate) {
-          if (entry.pc.remoteDescription && entry.pc.remoteDescription.type) {
-            await entry.pc.addIceCandidate(new RTCIceCandidate(signal)).catch(() => {});
-          } else {
-            entry.pendingCandidates.push(signal);
-          }
+          if (entry.pc.remoteDescription?.type) await entry.pc.addIceCandidate(new RTCIceCandidate(signal)).catch(() => {});
+          else entry.pendingCandidates.push(signal);
         }
       } catch {}
     }
 
-    function mergeListings(arr = [], revokedArr = []) {
-      for (const id of revokedArr) { meshRevoked.add(id); meshListings.delete(id); }
+    function mergePages(arr = [], rev = []) {
+      for (const id of rev) { meshRevoked.add(id); meshPages.delete(id); }
       const now = Date.now();
-      for (const l of arr) {
-        if (!l || !l.id || meshRevoked.has(l.id)) continue;
-        if (l.expiresAt && now >= l.expiresAt) continue;
-        meshListings.set(l.id, l);
+      for (const p of arr) {
+        if (!p || !p.id || meshRevoked.has(p.id)) continue;
+        if (p.expiresAt && now >= p.expiresAt) continue;
+        meshPages.set(p.id, p);
       }
     }
 
-    function handlePeerDataMessage(fromPeerId, m, viaP2p) {
-      if (m.peer && m.peer.peerId) meshPeers.set(m.peer.peerId, { ...m.peer, lastSeen: Date.now() });
-      if (m.kind === 'p2p-chat') {
-        appendChat(m.author || 'Peer', m.text, viaP2p ? 'p2p' : 'mix', viaP2p ? '🟢 Přímý WebRTC P2P' : '🛡️ E2EE AES-256 Swarm');
-      } else if (m.kind === 'p2p-sync') {
-        mergeListings(m.listings, m.revoked);
-        renderAll();
-      } else if (m.kind === 'p2p-listing') {
-        mergeListings([m.listing], []);
-        renderAll();
-      } else if (m.kind === 'p2p-revoke') {
-        mergeListings([], [m.id]);
-        renderAll();
-      } else if (m.kind === 'p2p-approve') {
+    function handlePeerData(fromPeerId, m, viaP2p) {
+      if (m.peer?.peerId) meshPeers.set(m.peer.peerId, { ...m.peer, lastSeen: Date.now() });
+      if (m.kind === 'p2p-chat') appendChat(m.author || 'Peer', m.text, viaP2p ? 'p2p' : 'mix', viaP2p ? '🟢 Přímý WebRTC P2P' : '🛡️ E2EE Swarm');
+      else if (m.kind === 'p2p-sync') { mergePages(m.pages, m.revoked); renderAll(); }
+      else if (m.kind === 'p2p-page') { mergePages([m.page], []); renderAll(); }
+      else if (m.kind === 'p2p-revoke') { mergePages([], [m.id]); renderAll(); }
+      else if (m.kind === 'p2p-approve') {
         if (!meshApprovals.has(m.cycleId)) meshApprovals.set(m.cycleId, new Map());
         meshApprovals.get(m.cycleId).set(fromPeerId, m.name || 'Člen');
         renderAll();
       }
     }
 
-    async function handleServerlessEnvelope(env) {
+    async function handleEnvelope(env) {
       if (!env || !env.msgId || seenMsgIds.has(env.msgId)) return;
       seenMsgIds.add(env.msgId);
       const from = env.fromPeerId;
       if (!from || from === myPeerId) return;
       if (env.targetPeerId && env.targetPeerId !== myPeerId) return;
-
       if (env.peer) meshPeers.set(from, { ...env.peer, lastSeen: Date.now() });
 
       if (env.type === 'mesh-announce') {
-        // Reply with our state & trigger deterministic WebRTC handshake
-        await sendSignaling({
-          type: 'mesh-welcome',
-          targetPeerId: from,
-          peer: myProfile(),
-          listings: [...meshListings.values()],
-          revoked: [...meshRevoked],
-        });
+        await sendSignaling({ type: 'mesh-welcome', targetPeerId: from, peer: myProfile(), pages: [...meshPages.values()].filter(p => p.visibility !== 'public'), revoked: [...meshRevoked] });
         if (myPeerId < from) getOrCreateRtcPeer(from, true);
         renderAll();
       } else if (env.type === 'mesh-welcome') {
-        mergeListings(env.listings, env.revoked);
+        mergePages(env.pages, env.revoked);
         if (myPeerId < from) getOrCreateRtcPeer(from, true);
         renderAll();
       } else if (env.type === 'webrtc-signal') {
         await handleWebRtcSignal(from, env.signal);
       } else if (env.type === 'mesh-data') {
-        handlePeerDataMessage(from, env.payload, false);
+        handlePeerData(from, env.payload, false);
+      } else if (env.type === 'public-page' && env.page) {
+        mergePages([env.page], []);
+        renderAll();
       }
     }
 
-    function teardownConnections() {
+    async function syncNativeWakePlugin() {
+      if (!IS_NATIVE_ANDROID || !window.Capacitor?.Plugins?.YorWake || !campCrypto) return;
+      const mode = $('sel-wake-mode').value;
+      const camp = $('in-camp').value.trim() || 'yor-kladno';
+      try {
+        const res = await window.Capacitor.Plugins.YorWake.configure({
+          mode,
+          camp,
+          topicTag: campCrypto.topicTag,
+          publicTopicTag: PUBLIC_CATALOG_TOPIC,
+          campKeyB64: campCrypto.keyB64,
+          relays: PUBLIC_RELAYS,
+          myPeerId,
+        });
+        $('btn-wake-modal').textContent = `🔔 Probouzení: ${mode === 'foreground' ? '⚡ Živý' : mode === 'workmanager' ? '🔋 15m' : '⏸️ Vyp'}`;
+        $('wake-status-txt').textContent = res?.message || `Aktivní režim: ${mode}`;
+      } catch (e) {
+        $('wake-status-txt').textContent = 'Chyba nativní služby: ' + (e?.message || e);
+      }
+    }
+
+    $('btn-save-wake').onclick = async () => { saveVault(); await syncNativeWakePlugin(); closeModal('modal-wake'); };
+    $('btn-battery-opt').onclick = async () => {
+      try { await window.Capacitor?.Plugins?.YorWake?.requestIgnoreBatteryOptimizations(); } catch {}
+    };
+    $('btn-test-notif').onclick = async () => {
+      try { await window.Capacitor?.Plugins?.YorWake?.testNotification({ title: 'YOR Uzel připraven', body: 'Nativní probouzení bez Googlu funguje!' }); } catch {}
+    };
+
+    async function connectNetwork() {
+      saveVault();
       if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
       if (customWs) { try { customWs.close(); } catch {} customWs = null; }
       for (const s of activeRelaySockets) { try { s.close(); } catch {} }
       activeRelaySockets = [];
       for (const e of rtcPeers.values()) { try { e.pc.close(); } catch {} }
       rtcPeers.clear();
-    }
-
-    async function connectNetwork() {
-      saveVault();
-      teardownConnections();
       meshPeers.clear();
-      lastServerState = null;
 
-      const mode = $('sel-transport').value;
       const camp = $('in-camp').value.trim() || 'yor-kladno';
       const campKey = $('in-camp-key').value || 'yor-genesis-2027';
-
-      if (mode === 'github-mesh') {
-        myPeerId = 'peer-' + nostrPub.slice(0, 12);
-        meshPeers.set(myPeerId, myProfile());
-        campCrypto = await deriveCampCrypto(camp, campKey);
-        $('ws-badge').textContent = '⏳ Připojuji E2EE Swarm…';
-        $('ws-badge').className = 'badge brass';
-
-        let openRelays = 0;
-        const updateRelayBadge = () => {
-          if (openRelays > 0) {
-            $('ws-badge').textContent = `🟢 GitHub E2EE Mesh (${openRelays}/${PUBLIC_RELAYS.length} WSS)`;
-            $('ws-badge').className = 'badge ok';
-          } else {
-            $('ws-badge').textContent = '○ Odpojeno';
-            $('ws-badge').className = 'badge brass';
-          }
-        };
-
-        for (const url of PUBLIC_RELAYS) {
-          try {
-            const sock = new WebSocket(url);
-            activeRelaySockets.push(sock);
-            sock.onopen = () => {
-              openRelays++;
-              updateRelayBadge();
-              const subFilter = { kinds: [24242], '#t': [campCrypto.topicTag], since: Math.floor(Date.now() / 1000) - 120 };
-              sock.send(JSON.stringify(['REQ', 'yor-sub', subFilter]));
-              sendSignaling({ type: 'mesh-announce', peer: myProfile() });
-            };
-            sock.onmessage = async (ev) => {
-              try {
-                const msg = JSON.parse(ev.data);
-                if (msg[0] === 'EVENT' && msg[2]?.content) {
-                  const dec = await decryptCampPayload(campCrypto.aesKey, msg[2].content);
-                  await handleServerlessEnvelope(dec);
-                }
-              } catch {}
-            };
-            sock.onclose = () => { openRelays = Math.max(0, openRelays - 1); updateRelayBadge(); };
-          } catch {}
-        }
-
-        heartbeatTimer = setInterval(() => {
-          meshPeers.set(myPeerId, myProfile());
-          sendSignaling({ type: 'mesh-announce', peer: myProfile() });
-        }, 25_000);
-
-        renderAll();
-        return;
-      }
-
-      // Mode 2: Dedicated YOR WebRTC Relay Node (ws://127.0.0.1:9481/ws or wss://...)
-      const url = $('in-relay-url').value.trim();
-      $('ws-badge').textContent = '⏳ Připojuji relé…';
-      customWs = new WebSocket(url);
-      customWs.onopen = () => {
-        $('ws-badge').textContent = '🟢 Vlastní Relé Online';
-        $('ws-badge').className = 'badge ok';
-        customWs.send(JSON.stringify({
-          type: 'join', camp, name: $('in-name').value.trim(),
-          pseudonym: MY_PSEUDONYM, region: $('sel-region').value,
-          privacyMode: $('sel-privacy').value, tau: 4.5,
-        }));
-      };
-      customWs.onmessage = (ev) => {
-        const msg = JSON.parse(ev.data);
-        if (msg.type === 'welcome') {
-          myPeerId = msg.peerId;
-          lastServerState = msg;
-          for (const p of (msg.peers || [])) if (p.peerId !== myPeerId) getOrCreateRtcPeer(p.peerId, true);
-          renderAll();
-        } else if (msg.type === 'camp-state') {
-          lastServerState = msg;
-          renderAll();
-        } else if (msg.type === 'webrtc-signal') {
-          handleWebRtcSignal(msg.fromPeerId, msg.signal);
-        } else if (msg.type === 'mixnet-envelope' && msg.envelope?.kind === 'mix-chat') {
-          appendChat(msg.fromName, msg.envelope.text, 'mix', '🛡️ 2048B Mixnet Relé');
-        }
-      };
-      customWs.onclose = () => {
-        $('ws-badge').textContent = '○ Relé odpojeno';
-        $('ws-badge').className = 'badge brass';
-      };
-    }
-
-    function getActiveState() {
-      if ($('sel-transport').value === 'custom-relay' && lastServerState) {
-        const filteredListings = (lastServerState.listings || []).filter(l => showDemoSeeds || !l.isSeed);
-        return {
-          peers: lastServerState.peers || [],
-          listings: filteredListings,
-          cycles: findBarterCyclesBrowser(filteredListings),
-          deals: lastServerState.deals || [],
-        };
-      }
+      campCrypto = await deriveCampCrypto(camp, campKey);
       meshPeers.set(myPeerId, myProfile());
-      const peers = [...meshPeers.values()];
-      const activeSeeds = showDemoSeeds ? DEMO_LISTINGS.filter(s => !meshRevoked.has(s.id)) : [];
-      const listings = [...activeSeeds, ...meshListings.values()];
-      const cycles = findBarterCyclesBrowser(listings);
-      const deals = [];
-      for (const [cycleId, appMap] of meshApprovals.entries()) {
-        deals.push({ cycleId, approvals: [...appMap.entries()].map(([peerId, name]) => ({ peerId, name })) });
+      syncNativeWakePlugin();
+
+      $('ws-badge').textContent = '⏳ Připojuji E2EE…';
+      $('ws-badge').className = 'badge brass';
+      let openRelays = 0;
+      const upd = () => {
+        if (openRelays > 0) {
+          $('ws-badge').textContent = `🟢 Mesh (${openRelays}/${PUBLIC_RELAYS.length} WSS)`;
+          $('ws-badge').className = 'badge ok';
+        } else {
+          $('ws-badge').textContent = '○ Odpojeno';
+          $('ws-badge').className = 'badge brass';
+        }
+      };
+
+      for (const url of PUBLIC_RELAYS) {
+        try {
+          const sock = new WebSocket(url);
+          activeRelaySockets.push(sock);
+          sock.onopen = () => {
+            openRelays++; upd();
+            const since = Math.floor(Date.now() / 1000) - 3600;
+            sock.send(JSON.stringify(['REQ', 'yor-camp', { kinds: [24242], '#t': [campCrypto.topicTag], since }]));
+            sock.send(JSON.stringify(['REQ', 'yor-pub', { kinds: [24243], '#t': [PUBLIC_CATALOG_TOPIC], since }]));
+            sendSignaling({ type: 'mesh-announce', peer: myProfile() });
+          };
+          sock.onmessage = async (ev) => {
+            try {
+              const msg = JSON.parse(ev.data);
+              if (msg[0] === 'EVENT' && msg[2]?.content) {
+                if (msg[2].kind === 24243) {
+                  await handleEnvelope(JSON.parse(msg[2].content));
+                } else {
+                  const dec = await decryptCampPayload(campCrypto.aesKey, msg[2].content);
+                  await handleEnvelope(dec);
+                }
+              }
+            } catch {}
+          };
+          sock.onclose = () => { openRelays = Math.max(0, openRelays - 1); upd(); };
+        } catch {}
       }
-      return { peers, listings, cycles, deals };
+
+      heartbeatTimer = setInterval(() => {
+        meshPeers.set(myPeerId, myProfile());
+        sendSignaling({ type: 'mesh-announce', peer: myProfile() });
+      }, 25_000);
+      renderAll();
     }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // 6. RENDER CATALOG, MICRO-PAGE DETAIL MODAL & AI CYCLES
+    // ═══════════════════════════════════════════════════════════════════════════
+    function getAllPages() {
+      const seeds = showDemoSeeds ? DEMO_PAGES.filter(s => !meshRevoked.has(s.id)) : [];
+      return [...meshPages.values(), ...seeds];
+    }
+
+    function computeLocalAiScore(targetPage) {
+      const myOwn = [...meshPages.values()].find(p => p.peerId === myPeerId);
+      const myText = myOwn ? `${pageToOfferText(myOwn)} ${pageToNeedText(myOwn)}` : `${$('pg-bio').value} ${$('in-offers').value} ${$('in-needs').value} ${$('js-raw').value}`;
+      if (!myText.trim()) return null;
+      const sim = cosineSim(embedText(myText), embedText(`${pageToOfferText(targetPage)} ${pageToNeedText(targetPage)}`));
+      return Math.min(99, Math.max(12, Math.round(sim * 100)));
+    }
+
+    window.openPageDetail = (id) => {
+      const p = getAllPages().find(x => x.id === id);
+      if (!p) return;
+      const aiScore = computeLocalAiScore(p);
+      const typeLabel = p.pageType === 'page' ? '🏪 Stránka podnikání' : p.pageType === 'json' ? '🧬 Osobní AI JSON' : '📢 Inzerát';
+      $('modal-detail-body').innerHTML = `
+        <div class="modal-head">
+          <div>
+            <span class="badge ${p.pageType === 'json' ? 'purple' : p.pageType === 'page' ? 'verd' : 'brass'}">${typeLabel}</span>
+            <span class="badge ${p.visibility === 'public' ? 'blue' : 'muted'}">${p.visibility === 'public' ? '🌍 Veřejná' : '🔒 Tábor'}</span>
+          </div>
+          <button class="btn sm" onclick="closeModal('modal-detail')">✕</button>
+        </div>
+        <h2 style="margin:0 0 4px">${esc(p.title || p.authorName)}</h2>
+        <div class="hint" style="margin-bottom:10px">${esc(p.authorName)} · 📍 ${esc(p.region)} (±${p.radiusKm} km) · ${p.refValT} T-CZK ${aiScore ? `· 🤖 AI shoda: <b>${aiScore} %</b>` : ''}</div>
+        ${(p.images && p.images.length) ? `<div class="thumbs" style="margin-bottom:10px">${p.images.map(im => `<img src="${im.dataUrl || im}" style="max-width:160px;max-height:120px;border-radius:8px;border:1px solid var(--line)" />`).join('')}</div>` : ''}
+        ${p.pageType === 'page' ? `<p style="margin:6px 0">${esc(p.bio)}</p><div class="hint">Tagy: ${(p.tags || []).map(t => `<code>${esc(t)}</code>`).join(' ')}</div>` : ''}
+        ${p.pageType === 'listing' ? `<div class="item"><b style="color:var(--ok)">NABÍZÍ:</b> ${esc(p.offersText)}<br/><b style="color:var(--brass)">POPTÁVÁ:</b> ${esc(p.needsText)}</div>` : ''}
+        ${p.pageType === 'json' ? `<pre class="json-view">${esc(JSON.stringify(p.profileJson, null, 2))}</pre>` : ''}
+        <div class="item" style="margin-top:10px">
+          ${p.acceptOffers
+            ? `<strong style="color:var(--ok)">✅ Přijímá nabídky</strong> (${esc(p.settlement || 'barter+tczk')})<div class="hint">${esc(p.offerSpec || 'Vše relevantní dle AI filtru')}</div>`
+            : `<strong style="color:var(--muted)">🔒 Pouze vizitka (aktuálně nepřijímá nabídky)</strong>`}
+        </div>
+        ${p.acceptOffers ? `<button class="btn primary full" style="justify-content:center" onclick="prefillOfferReply('${esc(p.authorName)}','${esc(p.title || '')}')">💬 Napsat nabídku v E2EE chatu</button>` : ''}
+      `;
+      $('modal-detail').classList.add('open');
+    };
+
+    window.prefillOfferReply = (author, title) => {
+      closeModal('modal-detail');
+      $('in-chat').value = `@${author} Reaguji na "${title}": `;
+      $('in-chat').focus();
+    };
 
     function renderAll() {
-      const state = getActiveState();
-      $('btn-toggle-seeds').textContent = `🧪 Demo sousedé: ${showDemoSeeds ? 'ZAP' : 'VYP'}`;
+      const allPages = getAllPages();
+      const cycles = findBarterCyclesBrowser(allPages);
+      $('btn-toggle-seeds').textContent = `🧪 Demo: ${showDemoSeeds ? 'ZAP' : 'VYP'}`;
+      $('cat-count').textContent = allPages.length;
+      $('cycles-count').textContent = cycles.length;
 
-      // 1. Peers
+      // Peers
       let openDcs = 0;
-      $('peers-box').innerHTML = state.peers.map(p => {
+      $('peers-box').innerHTML = [...meshPeers.values()].map(p => {
         const isMe = p.peerId === myPeerId;
-        const rtc = rtcPeers.get(p.peerId);
-        const dcOpen = Boolean(rtc && rtc.open);
+        const dcOpen = Boolean(rtcPeers.get(p.peerId)?.open);
         if (dcOpen) openDcs++;
+        return `<div class="item">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>${esc(p.name)}${isMe ? ' (Ty)' : ''}</strong>
+            ${isMe ? '<span class="badge brass">Trezor</span>' : dcOpen ? '<span class="badge ok">🟢 P2P</span>' : '<span class="badge verd">🛡️ Swarm</span>'}
+          </div>
+          <div class="hint">📍 ${esc(p.region)} · τ=${Number(p.tau || 4.5).toFixed(1)}</div>
+        </div>`;
+      }).join('');
+      $('dc-count').textContent = `${openDcs} P2P`;
+
+      // Filtered Catalog
+      const filtered = allPages.filter(p => {
+        if (activeFilter === 'all') return true;
+        if (activeFilter === 'public') return p.visibility === 'public';
+        if (activeFilter === 'accepting') return Boolean(p.acceptOffers);
+        return p.pageType === activeFilter;
+      });
+      $('catalog-box').innerHTML = filtered.map(p => {
+        const aiScore = computeLocalAiScore(p);
+        const typeBadge = p.pageType === 'page'
+          ? '<span class="badge verd">🏪 Podnikání</span>'
+          : p.pageType === 'json'
+            ? '<span class="badge purple">🧬 Osobní JSON</span>'
+            : '<span class="badge brass">📢 Inzerát</span>';
         return `
-          <div class="item">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <strong>${esc(p.name)}${isMe ? ' (Ty)' : ''}</strong>
-              ${isMe ? '<span class="badge brass">Lokální trezor</span>'
-                     : dcOpen ? '<span class="badge ok">🟢 WebRTC P2P</span>'
-                              : '<span class="badge verd">🛡️ E2EE Swarm</span>'}
+          <div class="item" style="cursor:pointer" onclick="openPageDetail('${esc(p.id)}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+                ${typeBadge}
+                <strong>${esc(p.title || p.authorName)}</strong>
+                ${p.visibility === 'public' ? '<span class="badge blue">🌍 Veřejné</span>' : '<span class="badge muted">🔒 Tábor</span>'}
+              </div>
+              <div style="display:flex;align-items:center;gap:5px">
+                ${aiScore ? `<span class="badge ok">🤖 ${aiScore}%</span>` : ''}
+                <span class="badge brass">${p.refValT} T-CZK</span>
+                ${(p.peerId === myPeerId || p.isSeed) ? `<button class="btn sm" onclick="event.stopPropagation();revokePage('${esc(p.id)}')">✕</button>` : ''}
+              </div>
             </div>
-            <div class="hint" style="margin-top:3px">Maska: ${(p.decoys || [p.region]).slice(0, 3).map(esc).join(', ')}… · τ=${Number(p.tau || 4.5).toFixed(1)}</div>
+            <div class="hint" style="margin-top:4px">
+              ${esc(p.authorName)} · 📍 ${esc(p.region)} ·
+              ${p.acceptOffers ? `<span style="color:var(--ok)">✅ Přijímá nabídky${p.offerSpec ? ': ' + esc(p.offerSpec) : ''}</span>` : '🔒 Pouze vizitka'}
+            </div>
+            ${p.pageType === 'page' ? `<div style="margin-top:5px;font-size:12.5px">${esc(String(p.bio || '').slice(0, 160))}${String(p.bio || '').length > 160 ? '…' : ''}</div>` : ''}
+            ${p.pageType === 'listing' ? `<div style="margin-top:5px;font-size:12.5px"><b style="color:var(--ok)">NABÍZÍ:</b> ${esc(p.offersText)} · <b style="color:var(--brass)">POPTÁVÁ:</b> ${esc(p.needsText)}</div>` : ''}
+            ${p.pageType === 'json' ? `<div class="hint" style="margin-top:5px"><code>skills:</code> ${esc((p.profileJson?.skills || []).join(', '))}</div>` : ''}
+            ${(p.images && p.images.length) ? `<div class="thumbs">${p.images.map(im => `<div class="thumb-wrap" style="width:68px;height:52px"><img src="${im.dataUrl || im}" /></div>`).join('')}</div>` : ''}
           </div>`;
-      }).join('') || '<div class="hint">Čekám na připojení dalších členů v táboře…</div>';
-      $('dc-count').textContent = `${openDcs} P2P kanálů`;
+      }).join('') || '<div class="hint">V této kategorii zatím nic není. Publikuj první stránku vlevo!</div>';
 
-      // 2. Listings
-      $('listings-count').textContent = `${state.listings.length} aktivních`;
-      $('listings-box').innerHTML = state.listings.map(l => `
-        <div class="item">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-            <div>
-              <strong>${esc(l.authorName)}</strong>
-              <span class="badge blue" style="margin-left:5px">📍 ${esc(l.region)} (±${l.radiusKm} km)</span>
-              ${l.isSeed ? '<span class="badge brass">Demo</span>' : '<span class="badge ok">Živý P2P</span>'}
-            </div>
-            <div style="display:flex;align-items:center;gap:6px">
-              <span class="badge brass">${l.refValT} T-CZK</span>
-              ${(l.peerId === myPeerId || l.isSeed) ? `<button class="btn sm" onclick="revokeListing('${esc(l.id)}')">✕</button>` : ''}
-            </div>
-          </div>
-          <div style="margin-top:6px;font-size:13px">
-            <span style="color:var(--ok);font-weight:700">NABÍZÍ:</span> ${esc(l.offersText)}<br/>
-            <span style="color:var(--brass);font-weight:700">POPTÁVÁ:</span> ${esc(l.needsText)}
-          </div>
-        </div>
-      `).join('') || '<div class="hint">Zatím žádné inzeráty. Vlož nabídku a poptávku vlevo!</div>';
-
-      // 3. Barter Cycles
-      $('cycles-badge').textContent = `${state.cycles.length} shod`;
-      if (!state.cycles.length) {
-        $('cycles-list').innerHTML = `<div class="item hint">Zatím se neuzavřel žádný směnný kruh. Tip: Klikni vlevo na šablonu <b>„👶 Chůva → Jídlo“</b> a odešli ji — nebo pošli odkaz tlačítkem <b>🔗 Pozvat kámoše</b> a střetněte své nabídky živě přes WebRTC!</div>`;
-        return;
-      }
-      $('cycles-list').innerHTML = state.cycles.map(c => {
-        const deal = state.deals.find(d => d.cycleId === c.id);
-        const approvals = deal ? deal.approvals : [];
-        const allSigned = approvals.length >= c.hopCount;
+      // Cycles
+      $('cycles-list').innerHTML = cycles.map(c => {
+        const appMap = meshApprovals.get(c.id) || new Map();
+        const allSigned = appMap.size >= c.hopCount;
         return `
           <div class="cycle-card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-              <div>
-                <span class="badge verd">${esc(c.kind)}</span>
-                <strong style="margin-left:6px">Sémantická jistota: ${Math.round(c.avgConfidence * 100)} %</strong>
-              </div>
-              <span class="badge ${allSigned ? 'ok' : 'brass'}">
-                ${allSigned ? '✅ KONTRAKT UZAVŘEN' : `Podpisy: ${approvals.length} / ${c.hopCount}`}
-              </span>
+              <div><span class="badge verd">${esc(c.kind)}</span> <strong style="margin-left:6px">Shoda: ${Math.round(c.avgConfidence * 100)} %</strong></div>
+              <span class="badge ${allSigned ? 'ok' : 'brass'}">${allSigned ? '✅ UZAVŘENO' : `Podpisy: ${appMap.size}/${c.hopCount}`}</span>
             </div>
             <div style="margin-top:8px">
-              ${c.legs.map(leg => `
-                <div class="leg-arrow">
-                  <div>
-                    <strong>${esc(leg.providerName)}</strong> <span style="color:var(--verd)">➔</span> <strong>${esc(leg.receiverName)}</strong>
-                    <div class="hint">Dodá: ${esc(leg.serviceOffered)}</div>
-                  </div>
-                  <div style="text-align:right;flex-shrink:0">
-                    <strong>${leg.agreedValueTCzk} T-CZK</strong>
-                    <div class="hint">shoda ${Math.round(leg.similarity * 100)} %</div>
-                  </div>
-                </div>
-              `).join('')}
+              ${c.legs.map(l => `<div class="leg-arrow"><div><strong>${esc(l.providerName)}</strong> ➔ <strong>${esc(l.receiverName)}</strong><div class="hint">${esc(l.serviceOffered)}</div></div><strong>${l.agreedValueTCzk} T-CZK</strong></div>`).join('')}
             </div>
-            <div style="margin-top:9px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-              <div>
-                ${c.topups.length
-                  ? `⚖️ <b>Doplatek zbytkové hodnoty:</b> ` + c.topups.map(t => `${esc(t.payerName)} doplatí <b>${t.amountTCzk} ${t.currency}</b> → ${esc(t.payeeName)}`).join(', ')
-                  : `⚖️ <b>Čistý barter bez nutnosti doplatku!</b>`}
-                <div class="hint">Ochrana proti ztracenému článku: rozděleno na <b>${c.progressiveChunks} postupné kroky</b> v L2 úschově.</div>
-              </div>
-              <button class="btn primary sm" onclick="approveCycle('${esc(c.id)}')">
-                ✍️ Podepsat souhlas (${approvals.map(a => esc(a.name)).join(', ') || 'čeká'})
-              </button>
+            <div style="margin-top:9px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px">
+              <div>${c.topups.length ? '⚖️ Doplatek: ' + c.topups.map(t => `${esc(t.payerName)} → ${esc(t.payeeName)} <b>${t.amountTCzk} T-CZK</b>`).join(', ') : '⚖️ Čistý barter bez doplatku!'}</div>
+              <button class="btn primary sm" onclick="approveCycle('${esc(c.id)}')">✍️ Podepsat (${[...appMap.values()].map(esc).join(', ') || 'čeká'})</button>
             </div>
           </div>`;
-      }).join('');
+      }).join('') || '<div class="item hint">Zatím se neuzavřel žádný barterový kruh. Přidej inzerát nebo stránku s vyplněnou specifikací přijímaných nabídek!</div>';
     }
 
-    window.revokeListing = (id) => {
-      if ($('sel-transport').value === 'custom-relay') {
-        if (customWs && customWs.readyState === 1) customWs.send(JSON.stringify({ type: 'revoke-listing', id }));
-        return;
-      }
-      meshRevoked.add(id);
-      meshListings.delete(id);
+    window.revokePage = (id) => {
+      meshRevoked.add(id); meshPages.delete(id);
       const pkt = { kind: 'p2p-revoke', id };
       broadcastOverDataChannels(pkt);
       sendSignaling({ type: 'mesh-data', payload: pkt });
       renderAll();
     };
-
     window.approveCycle = (cycleId) => {
-      if ($('sel-transport').value === 'custom-relay') {
-        if (customWs && customWs.readyState === 1) customWs.send(JSON.stringify({ type: 'approve-cycle', cycleId }));
-        return;
-      }
       const name = $('in-name').value.trim() || 'Člen';
       if (!meshApprovals.has(cycleId)) meshApprovals.set(cycleId, new Map());
       meshApprovals.get(cycleId).set(myPeerId, name);
@@ -1027,51 +1246,57 @@
       renderAll();
     };
 
-    $('btn-toggle-seeds').onclick = () => {
-      showDemoSeeds = !showDemoSeeds;
+    $('btn-toggle-seeds').onclick = () => { showDemoSeeds = !showDemoSeeds; saveVault(); renderAll(); };
+
+    $('btn-publish').onclick = async () => {
       saveVault();
-      renderAll();
-    };
-
-    $('btn-publish').onclick = () => {
-      saveVault();
-      const offersText = $('in-offers').value.trim();
-      const needsText = $('in-needs').value.trim();
-      if (!offersText || !needsText) { alert('Vyplň co nabízíš i co poptáváš.'); return; }
-
-      if ($('sel-transport').value === 'custom-relay') {
-        if (!customWs || customWs.readyState !== 1) { alert('Nejprve se připoj k relé uzlu!'); return; }
-        customWs.send(JSON.stringify({
-          type: 'publish-listing', region: $('sel-region').value, offersText, needsText,
-          minValT: Number($('in-min-val').value) || 1000, refValT: Number($('in-ref-val').value) || 1200,
-          radiusKm: Number($('in-radius').value) || 25, ttlHours: Number($('sel-ttl').value) || 24,
-        }));
-        return;
-      }
-
-      const ttlHours = Number($('sel-ttl').value) || 24;
-      const listing = {
-        id: 'l3-' + myPeerId + '-' + Date.now().toString(36),
+      const visibility = $('sel-visibility').value;
+      const ttlHours = Number($('sel-ttl').value) || 336;
+      const acceptOffers = $('chk-accept-offers').checked;
+      const base = {
+        schema: 'yor.page.v1',
+        id: 'pg-' + myPeerId + '-' + Date.now().toString(36),
         peerId: myPeerId,
         authorName: $('in-name').value.trim() || 'Anonym',
         pseudonym: MY_PSEUDONYM,
         region: $('sel-region').value,
         radiusKm: Number($('in-radius').value) || 25,
-        offersText, needsText,
-        minValT: Number($('in-min-val').value) || 1000,
-        refValT: Number($('in-ref-val').value) || 1200,
-        authorTau: 4.5,
-        ttlHours,
+        refValT: Number($('in-ref-val').value) || 1500,
+        visibility,
+        acceptOffers,
+        offerMode: $('sel-offer-mode').value,
+        settlement: $('sel-settlement').value,
+        offerSpec: acceptOffers ? $('in-offer-spec').value.trim() : '',
+        images: draftImages.map(x => x.dataUrl),
         createdAt: Date.now(),
         expiresAt: Date.now() + ttlHours * 3600_000,
       };
-      // Replace previous own listing for clean UX
-      for (const [k, old] of meshListings.entries()) if (old.peerId === myPeerId) meshListings.delete(k);
-      meshListings.set(listing.id, listing);
 
-      const pkt = { kind: 'p2p-listing', peer: myProfile(), listing };
+      let pageObj;
+      if (pubMode === 'page') {
+        const title = $('pg-title').value.trim();
+        const bio = $('pg-bio').value.trim();
+        if (!title || !bio) { alert('Vyplň název stránky a co děláš / v čem podnikáš.'); return; }
+        pageObj = { ...base, pageType: 'page', title, bio, tags: $('pg-tags').value.split(',').map(s => s.trim()).filter(Boolean) };
+      } else if (pubMode === 'listing') {
+        const offersText = $('in-offers').value.trim();
+        const needsText = $('in-needs').value.trim();
+        if (!offersText || !needsText) { alert('Vyplň co nabízíš i co poptáváš.'); return; }
+        pageObj = { ...base, pageType: 'listing', title: `${offersText.slice(0, 42)} ↔ ${needsText.slice(0, 32)}`, offersText, needsText };
+      } else {
+        if (!validateJsonInput()) { alert('Oprav prosím syntaxi JSONu.'); return; }
+        const profileJson = JSON.parse($('js-raw').value);
+        pageObj = { ...base, pageType: 'json', title: $('js-title').value.trim() || `Osobní JSON (${base.authorName})`, profileJson };
+      }
+
+      meshPages.set(pageObj.id, pageObj);
+      const pkt = { kind: 'p2p-page', peer: myProfile(), page: pageObj };
       broadcastOverDataChannels(pkt);
-      sendSignaling({ type: 'mesh-data', peer: myProfile(), payload: pkt });
+      await sendSignaling({ type: 'mesh-data', peer: myProfile(), payload: pkt }, false);
+      if (visibility === 'public') {
+        await sendSignaling({ type: 'public-page', peer: myProfile(), page: pageObj }, true);
+      }
+      appendChat('Systém', `Publikováno (${visibility === 'public' ? '🌍 Veřejně + Tábor' : '🔒 Šifrovaný tábor'}): ${pageObj.title}`, 'mine', '🚀 L3 Ministránka');
       renderAll();
     };
 
@@ -1080,45 +1305,17 @@
       if (!text) return;
       $('in-chat').value = '';
       const author = $('in-name').value.trim() || 'Anonym';
-
-      if ($('sel-transport').value === 'custom-relay') {
-        let sentDirect = 0;
-        for (const [pid, rtc] of rtcPeers.entries()) {
-          if (rtc.open && rtc.dc && rtc.dc.readyState === 'open') {
-            rtc.dc.send(JSON.stringify({ kind: 'p2p-chat', author, text }));
-            sentDirect++;
-          } else if (customWs && customWs.readyState === 1) {
-            customWs.send(JSON.stringify({ type: 'mixnet-envelope', targetPeerId: pid, envelope: { kind: 'mix-chat', text } }));
-          }
-        }
-        appendChat(`${author} (Ty)`, text, 'mine', sentDirect ? `🟢 P2P (${sentDirect}× DataChannel)` : '🛡️ Mixnet Relé');
-        return;
-      }
-
       const pkt = { kind: 'p2p-chat', author, text, peer: myProfile() };
       const p2pCount = broadcastOverDataChannels(pkt);
-      // Also send over E2EE Swarm for any peer still completing ICE handshake
-      if (p2pCount < Math.max(0, meshPeers.size - 1)) {
-        sendSignaling({ type: 'mesh-data', peer: myProfile(), payload: pkt });
-      }
-      appendChat(`${author} (Ty)`, text, 'mine', p2pCount > 0 ? `🟢 WebRTC P2P (${p2pCount}× DataChannel)` : '🛡️ E2EE AES-256 Swarm');
+      if (p2pCount < Math.max(0, meshPeers.size - 1)) sendSignaling({ type: 'mesh-data', peer: myProfile(), payload: pkt });
+      appendChat(`${author} (Ty)`, text, 'mine', p2pCount > 0 ? `🟢 WebRTC P2P (${p2pCount})` : '🛡️ E2EE Swarm');
     }
 
     $('btn-invite').onclick = async () => {
       saveVault();
-      const base = location.hostname.endsWith('github.io')
-        ? `${location.origin}${location.pathname}`
-        : 'https://swargaloka.github.io/YOR-node/';
-      const camp = encodeURIComponent($('in-camp').value.trim() || 'yor-kladno');
-      const key = encodeURIComponent($('in-camp-key').value || 'yor-genesis-2027');
-      const url = `${base}?camp=${camp}#key=${key}`;
-      try {
-        await navigator.clipboard.writeText(url);
-        $('btn-invite').textContent = '✅ Odkaz zkopírován!';
-        setTimeout(() => { $('btn-invite').textContent = '🔗 Pozvat kámoše'; }, 2400);
-      } catch {
-        prompt('Zkopíruj pozvánku pro kámoše:', url);
-      }
+      const url = `https://swargaloka.github.io/YOR-node/?camp=${encodeURIComponent($('in-camp').value.trim())}#key=${encodeURIComponent($('in-camp-key').value)}`;
+      try { await navigator.clipboard.writeText(url); $('btn-invite').textContent = '✅ Zkopírováno'; setTimeout(() => { $('btn-invite').textContent = '🔗 Pozvat'; }, 2000); }
+      catch { prompt('Pozvánka pro kámoše:', url); }
     };
 
     $('btn-send-chat').onclick = sendChatMessage;

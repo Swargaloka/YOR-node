@@ -1,43 +1,40 @@
-# YOR-node · GitHub WebRTC P2P Uzel & AI Barter Kruhy
+# YOR-node · GitHub WebRTC P2P Uzel, Ministránky & Android App
 
-Veřejný **WebRTC P2P uzel a bezserverová šifrovaná směnná síť** protokolu **YOR** — bez dočasných tunelů (`ngrok` / `cloudflared`), běžící **24/7 přímo z GitHubu**.
+Veřejný **WebRTC P2P uzel, publikátor osobních/podnikatelských ministránek, inzerátů i AI JSON profilů** a **Android APK aplikace** protokolu **YOR** — bez dočasných tunelů a bez Google Firebase.
 
-### 🌐 Živý WebRTC P2P uzel na GitHubu (24/7)
-👉 **[https://swargaloka.github.io/YOR-node/](https://swargaloka.github.io/YOR-node/)**
-- **Přehled a telemetrie uzlu / Self-host generátor:** **[https://swargaloka.github.io/YOR-node/node.html](https://swargaloka.github.io/YOR-node/node.html)**
+### 🌐 Živá webová aplikace (24/7 přímo z GitHubu)
+- **Webová aplikace (Ministránky, Inzeráty, Osobní JSON, Barter Kruhy):** **https://swargaloka.github.io/YOR-node/**
+- **Diagnostika uzlu & Docker/VPS generátor:** **https://swargaloka.github.io/YOR-node/node.html**
 
----
-
-## Jak funguje bezserverový WebRTC uzel přímo na GitHubu?
-
-1. **E2EE AES-256-GCM Signalizační Swarm (`WSS`):**
-   - Statická aplikace na GitHub Pages odvodí z názvu tábora (např. `yor-kladno`) a klíče tábora symetrický klíč `AES-256-GCM` (WebCrypto) a anonymní `SHA-256` topic tag.
-   - SDP nabídky/odpovědi a ICE kandidáti se podepíší čistým v-prohlížeči běžícím `BIP-340 Schnorr` klíčem a vymění paralelně přes redundantní veřejná `wss://` relé (`wss://nos.lol`, `wss://relay.damus.io`, `wss://relay.primal.net`). Veřejná relé vidí pouze nečitelný šifrovaný blob.
-2. **Přímý WebRTC `RTCPeerConnection` + `RTCDataChannel` Mesh:**
-   - Jakmile si prohlížeče vymění zašifrované SDP/ICE, navážou **přímý šifrovaný DTLS P2P kanál prohlížeč ↔ prohlížeč** (žádný server uprostřed).
-   - Pokud jsou dva účastníci za přísným symetrickým 4G/5G NATem, komunikace automaticky spadne do šifrované `AES-256-GCM` Mixnet obálky.
-3. **Vektorový AI Barter Matcher přímo v prohlížeči (`1:1` i kruhy `A → B → C → A`):**
-   - Každý připojený uzel synchronizuje efemérní L3 Ministránky (`Nabízím ↔ Poptávám` s dynamickým TTL), počítá sémantickou kosinovou podobnost, dojezdovou ZK masku (1 skutečný region + 4 návnady) a hledá jak přímé shody `A ↔ B`, tak vícečlánkové barterové kruhy `A → B → C → A` s Nashovým férovým oceněním v `T-CZK`.
+### 📱 Stáhnout Android aplikaci (.apk)
+- **Přímé stažení poslední podepsané verze:** **[yor-node-android.apk](https://github.com/Swargaloka/YOR-node/releases/latest/download/yor-node-android.apk)**
+- **Všechna vydání (GitHub Releases):** https://github.com/Swargaloka/YOR-node/releases
 
 ---
 
-## Samostatný dedikovaný YOR WebRTC Relé Uzel (Docker / GHCR / VPS)
+## Co umí YOR App (Web i Android APK)
 
-Chceš-li pro svou komunitu provozovat i vlastní dedikovaný `ws://` / `wss://` YOR WebRTC Signaling, 2048B Mixnet & L3 uzel (0 npm závislostí, čistý Node 22):
+1. **🏪 Ministránka (Co dělám / V čem podnikám):** Název činnosti, popis, tagy, orientační sazba v `T-CZK`, region a **1–3 mini obrázky** (automatická WebP komprese `≤ 320 px`, celkem pod `65 KB`, takže projdou okamžitě přes P2P).
+2. **📢 Inzerát (Nabídka ↔ Poptávka):** Krátký barterový/obchodní inzerát s TTL expirací (24 h / 7 dní / 14 dní) napojený na lokální **AI Barter Kruhy** (`A ↔ B` i `A → B → C → A`).
+3. **🧬 Osobní JSON na zhodnocení (AI Profil):** Strukturovaný JSON (`skills`, `assets`, `availability`, `looking_for`) s lokálním validátorem a výpočtem AI shody v prohlížeči/mobilu.
+4. **☑️ Checkbox „Přijímám nabídky“ (+ volitelná specifikace):** Bez zaškrtnutí slouží stránka jen jako pasivní vizitka; se zaškrtnutím lze upřesnit přijímané kategorie, způsob vypořádání (`Barter + T-CZK`) a klíčová slova.
+5. **🔒 Šifrovaný tábor vs. 🌍 Veřejná vizitka:** Katalog tábora je šifrovaný `AES-256-GCM` klíčem tábora; volitelně lze publikovat veřejnou vizitku viditelnou všem v regionu.
 
-### Varianta A — Spuštění hotového obrazu z GitHub Container Registry
-```bash
-docker run -d --name yor_webrtc_node \
-  -p 9481:9481 \
-  -e YOR_NODE_NAME=yor-kladno-relay-01 \
-  -e YOR_NODE_REGION=CZ-Stredocesky \
-  ghcr.io/swargaloka/yor-node:latest
-```
+---
 
-### Varianta B — Lokální spuštění ze zdrojáků (0 závislostí)
+## Jak funguje probouzení Androidu bez Google Firebase (FCM)?
+
+Zdrojový kód nativního Capacitor 7 projektu je ve složce [`android-app/`](./android-app/):
+- **`YorWakeForegroundService.java` (⚡ Živý uzel):** Nativní `OkHttp` WebSocket mimo WebView (`pingInterval 45 s`), dešifruje příchozí `AES-256-GCM` události lokálně v telefonu a vyhodí systémovou Android notifikaci do 1–3 s.
+- **`YorWakeWorker.java` (🔋 Úsporný sběrač):** AndroidX `WorkManager` se probudí každých 15 min v Doze okně, stáhne zmeškané šifrované události a bez trvalé ikony v liště upozorní na nové nabídky nebo zprávy.
+- **1-klik výjimka baterie:** Přímo v aplikaci v menu `🔔 Probouzení` lze povolit výjimku pro Xiaomi/Samsung/Huawei.
+
+---
+
+## Samostatný dedikovaný YOR WebRTC Relé Uzel (Docker / Node 22)
 ```bash
 git clone https://github.com/Swargaloka/YOR-node.git
 cd YOR-node
 node server/node_server.js
 ```
-Uzel poběží na `http://127.0.0.1:9481` (WebSocket endpoint `ws://127.0.0.1:9481/ws`, diagnostika `/node.html`, REST API `/api/status`). V rozhraní na `https://swargaloka.github.io/YOR-node/` pak můžeš kdykoli přepnout mezi **🌐 GitHub Bezserverovou E2EE Mesh** a **🏠 Vlastním YOR WebRTC Relé Uzlem**.
+Uzel běží na `http://127.0.0.1:9481` (`ws://127.0.0.1:9481/ws`, diagnostika `/node.html`, REST API `/api/status`).

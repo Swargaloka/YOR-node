@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">YOR Node</string>
+    <string name="title_activity_main">YOR Node</string>
+    <string name="package_name">org.yornetwork.node</string>
+    <string name="custom_url_scheme">org.yornetwork.node</string>
+</resources>

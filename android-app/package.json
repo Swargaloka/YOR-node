@@ -1,0 +1,17 @@
+{
+  "name": "yor-node-android",
+  "version": "0.2.0",
+  "private": true,
+  "description": "YOR Node Capacitor Android app with native Google-free Wake Service (OkHttp WSS + WorkManager)",
+  "scripts": {
+    "sync": "npx cap sync android",
+    "build:apk": "cd android && gradlew.bat assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}
