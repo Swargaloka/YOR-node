@@ -1,0 +1,10 @@
+node_modules/
+*.log
+.env
+.env.*
+*secret*
+*token*
+*.pem
+
+.env.local
+__pycache__/

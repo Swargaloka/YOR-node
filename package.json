@@ -1,0 +1,13 @@
+{
+  "name": "yor-webrtc-node",
+  "version": "0.1.0",
+  "description": "YOR Serverless GitHub WebRTC Swarm & Standalone Mixnet/L3 Relay Node",
+  "private": false,
+  "license": "MIT",
+  "scripts": {
+    "start": "node server/node_server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

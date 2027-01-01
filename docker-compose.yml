@@ -1,0 +1,12 @@
+services:
+  yor-node:
+    image: ghcr.io/swargaloka/yor-node:latest
+    build: .
+    container_name: yor_webrtc_node
+    restart: unless-stopped
+    ports:
+      - "9481:9481"
+    environment:
+      - YOR_NODE_PORT=9481
+      - YOR_NODE_NAME=${YOR_NODE_NAME:-yor-community-relay-01}
+      - YOR_NODE_REGION=${YOR_NODE_REGION:-CZ-Stredocesky}

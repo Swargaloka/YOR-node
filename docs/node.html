@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YOR-node · Diagnostika WebRTC Uzlu &amp; Self-Host Generátor</title>
+  <style>
+    :root { --bg:#0b0e14; --card:#161e2b; --card2:#1d2738; --line:#29364d; --text:#e6edf3; --muted:#8e9db3; --brass:#f0b429; --verd:#52bba2; --ok:#3fb950; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--text); }
+    header { padding:14px 24px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:#121822; }
+    .wrap { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    @media(max-width:860px){ .grid{ grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:16px; }
+    .btn { background:var(--brass); color:#111; border:0; border-radius:8px; padding:8px 14px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-size:13px; }
+    .btn.sec { background:var(--card2); color:var(--text); border:1px solid var(--line); }
+    .relay-row { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--card2); border:1px solid var(--line); border-radius:8px; margin-bottom:7px; font-size:13px; }
+    pre { background:#080b10; border:1px solid var(--line); border-radius:8px; padding:12px; overflow-x:auto; font-size:12px; color:#c9d1d9; }
+    input { background:var(--bg); border:1px solid var(--line); color:var(--text); padding:7px 10px; border-radius:7px; width:100%; margin-top:4px; margin-bottom:10px; }
+    code { background:rgba(255,255,255,.08); padding:2px 6px; border-radius:4px; font-size:12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong style="font-size:16px">📡 YOR-node · WebRTC Uzel na GitHubu (Diagnostika &amp; Nasazení)</strong>
+      <div style="font-size:12px;color:var(--muted)">24/7 bezserverový E2EE WebRTC Swarm + GHCR obraz <code>ghcr.io/swargaloka/yor-node:latest</code></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a class="btn" href="./index.html">🚀 Otevřít P2P Barter Tržiště</a>
+      <a class="btn sec" href="https://github.com/Swargaloka/YOR-node" target="_blank" rel="noopener">GitHub YOR-node</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="grid">
+      <div class="card">
+        <h3 style="margin-top:0">🟢 Živý stav E2EE WSS Signalizačních Relé</h3>
+        <p style="font-size:12.5px;color:var(--muted)">
+          GitHub Pages uzel používá paralelní šifrovaný swarm (<code>AES-256-GCM</code> + <code>BIP-340 Schnorr</code>) bez jakéhokoli dočasného tunelu. Stačí jediné dostupné relé k navázání přímého P2P WebRTC kanálu:
+        </p>
+        <div id="relay-checks"></div>
+        <div id="stun-check" class="relay-row" style="margin-top:10px">
+          <span>WebRTC ICE / STUN Gather Test</span>
+          <strong id="stun-res" style="color:var(--brass)">Testuji…</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">🐳 Spustit dedikovaný komunitní uzel (Docker / VPS)</h3>
+        <label style="font-size:12px;color:var(--muted)">Doména komunitního uzlu (pro automatické WSS TLS přes Caddy)</label>
+        <input id="in-domain" value="node.yor-kladno.cz" />
+        <label style="font-size:12px;color:var(--muted)">Název uzlu</label>
+        <input id="in-node" value="yor-kladno-relay-01" />
+        <button class="btn" type="button" onclick="genCompose()">Vygenerovat produkční docker-compose.yml</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">📦 Produkční konfigurace (YOR WebRTC Node + Caddy Let's Encrypt WSS + Coturn TURN)</h3>
+      <pre id="compose-out"></pre>
+    </div>
+  </main>
+
+  <script>
+    const RELAYS = ['wss://nos.lol', 'wss://relay.damus.io', 'wss://relay.primal.net'];
+    const box = document.getElementById('relay-checks');
+    box.innerHTML = RELAYS.map((u, i) => `<div class="relay-row"><code>${u}</code><strong id="r-${i}" style="color:var(--brass)">Připojuji…</strong></div>`).join('');
+
+    RELAYS.forEach((u, i) => {
+      const t0 = performance.now();
+      const el = document.getElementById('r-' + i);
+      try {
+        const ws = new WebSocket(u);
+        ws.onopen = () => {
+          const ms = Math.round(performance.now() - t0);
+          el.textContent = `🟢 Online (${ms} ms)`;
+          el.style.color = 'var(--ok)';
+          ws.close();
+        };
+        ws.onerror = () => { el.textContent = '⚠️ Nedostupné'; el.style.color = '#f85149'; };
+      } catch { el.textContent = '⚠️ Chyba'; }
+    });
+
+    // Test WebRTC ICE gathering
+    (async () => {
+      const el = document.getElementById('stun-res');
+      try {
+        const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }] });
+        pc.createDataChannel('probe');
+        pc.onicecandidate = (e) => {
+          if (e.candidate && e.candidate.candidate.includes('srflx')) {
+            el.textContent = '🟢 UDP Hole-Punch připraven (srflx OK)';
+            el.style.color = 'var(--ok)';
+            pc.close();
+          }
+        };
+        const off = await pc.createOffer();
+        await pc.setLocalDescription(off);
+        setTimeout(() => { if (el.textContent === 'Testuji…') el.textContent = '🛡️ Fallback E2EE Swarm aktivní'; }, 4000);
+      } catch { el.textContent = 'WebRTC nedostupné'; }
+    })();
+
+    window.genCompose = () => {
+      const d = document.getElementById('in-domain').value.trim() || 'node.yor-kladno.cz';
+      const n = document.getElementById('in-node').value.trim() || 'yor-kladno-relay-01';
+      const secret = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2,'0')).join('');
+      document.getElementById('compose-out').textContent = `services:
+  yor-webrtc-node:
+    image: ghcr.io/swargaloka/yor-node:latest
+    container_name: ${n}
+    restart: unless-stopped
+    environment:
+      - YOR_NODE_PORT=9481
+      - YOR_NODE_NAME=${n}
+      - YOR_NODE_REGION=CZ-Stredocesky
+    expose:
+      - "9481"
+
+  caddy-wss:
+    image: caddy:2-alpine
+    container_name: ${n}_tls
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    command: caddy reverse-proxy --from ${d} --to yor-webrtc-node:9481
+    volumes:
+      - caddy_data:/data
+
+  yor-coturn:
+    image: coturn/coturn:latest
+    container_name: ${n}_turn
+    restart: unless-stopped
+    network_mode: host
+    command: ["-n","--listening-port=3478","--realm=${d}","--use-auth-secret","--static-auth-secret=${secret}","--no-cli"]
+
+volumes:
+  caddy_data:`;
+    };
+    genCompose();
+  </script>
+</body>
+</html>
