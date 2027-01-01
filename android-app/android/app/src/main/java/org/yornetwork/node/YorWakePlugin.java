@@ -3,12 +3,14 @@ package org.yornetwork.node;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
 
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.work.Constraints;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.NetworkType;
@@ -22,11 +24,80 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.util.concurrent.TimeUnit;
+
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
 
 @CapacitorPlugin(name = "YorWake")
 public class YorWakePlugin extends Plugin {
     private static final String WORK_NAME = "yor_wake_periodic_sync";
+
+    @PluginMethod
+    public void getAppVersion(PluginCall call) {
+        try {
+            Context ctx = getContext();
+            PackageInfo pi = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0);
+            long vCode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? pi.getLongVersionCode() : pi.versionCode;
+            JSObject ret = new JSObject();
+            ret.put("versionCode", vCode);
+            ret.put("versionName", pi.versionName != null ? pi.versionName : "0.3.0");
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("Nelze přečíst verzi aplikace: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void downloadAndInstallApk(PluginCall call) {
+        String url = call.getString("url", "https://github.com/Swargaloka/YOR-node/releases/latest/download/yor-node-android.apk");
+        Context ctx = getContext();
+
+        new Thread(() -> {
+            try {
+                OkHttpClient client = new OkHttpClient.Builder()
+                        .followRedirects(true)
+                        .followSslRedirects(true)
+                        .connectTimeout(20, TimeUnit.SECONDS)
+                        .readTimeout(120, TimeUnit.SECONDS)
+                        .build();
+
+                Request req = new Request.Builder().url(url).build();
+                try (Response resp = client.newCall(req).execute()) {
+                    if (!resp.isSuccessful() || resp.body() == null) {
+                        call.reject("Stažení APK selhalo (HTTP " + resp.code() + ")");
+                        return;
+                    }
+                    File outFile = new File(ctx.getCacheDir(), "yor-node-update.apk");
+                    try (InputStream is = resp.body().byteStream();
+                         FileOutputStream fos = new FileOutputStream(outFile)) {
+                        byte[] buf = new byte[16384];
+                        int read;
+                        while ((read = is.read(buf)) != -1) {
+                            fos.write(buf, 0, read);
+                        }
+                    }
+
+                    Uri apkUri = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", outFile);
+                    Intent install = new Intent(Intent.ACTION_VIEW);
+                    install.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                    install.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    ctx.startActivity(install);
+
+                    JSObject ret = new JSObject();
+                    ret.put("ok", true);
+                    ret.put("bytes", outFile.length());
+                    call.resolve(ret);
+                }
+            } catch (Exception e) {
+                call.reject("Aktualizace selhala: " + e.getMessage());
+            }
+        }).start();
+    }
 
     @PluginMethod
     public void configure(PluginCall call) {

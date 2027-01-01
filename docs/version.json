@@ -1,0 +1,6 @@
+{
+  "versionCode": 3,
+  "versionName": "0.3.0",
+  "apkUrl": "https://github.com/Swargaloka/YOR-node/releases/latest/download/yor-node-android.apk",
+  "notes": "Moderní mobilní design (spodní navigace, vizuální karty, plovoucí + editor) a 1-klik aktualizace přímo v aplikaci bez odinstalace."
+}
