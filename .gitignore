@@ -6,8 +6,10 @@ android-app/android/app/build/
 android-app/android/local.properties
 *.apk
 *.aab
+*.zip
 *.keystore
 *.jks
+.yor-miner-config.json
 *.log
 .env
 .env.*

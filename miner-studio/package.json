@@ -1,0 +1,12 @@
+{
+  "name": "yor-miner-studio",
+  "version": "0.4.1",
+  "description": "YOR Public DePIN AI Miner Studio (Zero-dependency Node.js 20+ worker for Ollama & llama.cpp)",
+  "license": "MIT",
+  "scripts": {
+    "start": "node yor-miner.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

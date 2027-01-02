@@ -647,6 +647,7 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn sm" id="btn-check-update">🔄 Zkontrolovat novou verzi</button>
+          <a class="btn sm gold" href="./miner.html">⛏️ Node.js AI Miner</a>
           <a class="btn sm ghost" href="./node.html">📡 Diagnostika uzlu</a>
         </div>
       </div>
@@ -778,8 +779,8 @@
   </div>
 
   <script>
-    const APP_VERSION_CODE = 4;
-    const APP_VERSION_NAME = '0.4.0';
+    const APP_VERSION_CODE = 5;
+    const APP_VERSION_NAME = '0.4.1';
     const VERSION_JSON_URL = 'https://swargaloka.github.io/YOR-node/version.json';
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1322,13 +1323,16 @@
             const since = Math.floor(Date.now() / 1000) - 3600;
             ws.send(JSON.stringify(['REQ', 'c', { kinds: [24242], '#t': [campCrypto.topicTag], since }]));
             ws.send(JSON.stringify(['REQ', 'p', { kinds: [24243], '#t': [PUBLIC_TOPIC], since }]));
+            ws.send(JSON.stringify(['REQ', 'm', { kinds: [24246], '#t': ['yor-mining-pool-v1'], since: Math.floor(Date.now() / 1000) - 60 }]));
             sendSig({ type: 'mesh-announce', peer: myProfile() });
           };
           ws.onmessage = async (ev) => {
             try {
               const m = JSON.parse(ev.data);
               if (m[0] === 'EVENT' && m[2]?.content) {
-                if (m[2].kind === 24243) await onEnv(JSON.parse(m[2].content));
+                if (m[2].kind === 24246) {
+                  onMinerPoolEvent(JSON.parse(m[2].content));
+                } else if (m[2].kind === 24243) await onEnv(JSON.parse(m[2].content));
                 else await onEnv(await decCamp(campCrypto.aesKey, m[2].content));
               }
             } catch {}
@@ -1655,9 +1659,58 @@
           ${p.acceptOffers ? `<div style="color:var(--green);font-weight:700">✅ Přijímá nabídky (${esc(p.settlement || 'barter+tczk')})</div><div style="font-size:12.5px;color:var(--muted);margin-top:3px">${esc(p.offerSpec || 'Vše relevantní dle AI filtru')}</div>`
                            : `<div style="color:var(--muted);font-weight:700">🔒 Pouze vizitka (aktuálně nepřijímá nabídky)</div>`}
         </div>
-        ${p.acceptOffers ? `<button class="btn primary full" onclick="replyToPage('${esc(p.authorName)}','${esc(p.title)}')">💬 Napsat nabídku v chatu</button>` : ''}
+        <div id="miner-eval-box" style="margin-bottom:10px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn gold" style="flex:1" onclick="requestLiveMinerEval('${esc(p.id)}')">⛏️ Zhodnotit živým AI těžařem</button>
+          ${p.acceptOffers ? `<button class="btn primary" style="flex:1" onclick="replyToPage('${esc(p.authorName)}','${esc(p.title)}')">💬 Napsat nabídku</button>` : ''}
+        </div>
       `;
       $('sheet-detail').classList.add('open');
+    };
+
+    const pendingMinerJobs = new Map();
+    function onMinerPoolEvent(msg) {
+      if (!msg || msg.type !== 'yor-job-result' || !msg.jobId) return;
+      const cb = pendingMinerJobs.get(msg.jobId);
+      if (cb) { pendingMinerJobs.delete(msg.jobId); cb(msg); }
+    }
+    window.requestLiveMinerEval = async (pageId) => {
+      const p = allPages().find(x => x.id === pageId); if (!p) return;
+      const box = $('miner-eval-box');
+      const jobId = 'job-' + randHex(6);
+      if (box) box.innerHTML = `<div class="section-card" style="margin:0;background:var(--bg);font-size:12.5px;color:var(--gold)">⏳ Vysílám úlohu <code>${jobId}</code> do P2P těžebního poolu (čekám na živé Node.js těžaře)…</div>`;
+
+      pendingMinerJobs.set(jobId, (res) => {
+        const b = $('miner-eval-box');
+        if (!b) return;
+        b.innerHTML = `
+          <div class="section-card" style="margin:0;background:var(--bg);border-color:rgba(61,214,181,.45);font-size:13px">
+            <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+              <strong style="color:var(--teal)">⛏️ Vytěžil uzel: ${esc(res.minerAlias)}</strong>
+              <span class="pill green">${esc(res.engine)} · ${res.latencyMs} ms</span>
+            </div>
+            <div>${esc(res.output)}</div>
+          </div>`;
+      });
+
+      const jobReq = {
+        type: 'yor-job-request',
+        jobId,
+        taskType: 'evaluate_page',
+        requesterName: $('in-name').value.trim() || 'YOR Občan',
+        title: p.title,
+        inputText: `${offerTxt(p)} | Potřebuje: ${needTxt(p)} | Orientačně: ${p.refValT} T-CZK`,
+      };
+      const ev = await signNostrEvent(nostrPriv, nostrPub, 24245, [['t', 'yor-mining-pool-v1']], JSON.stringify(jobReq));
+      const frame = JSON.stringify(['EVENT', ev]);
+      for (const s of sockets) if (s.readyState === 1) { try { s.send(frame); } catch {} }
+      setTimeout(() => {
+        if (pendingMinerJobs.has(jobId)) {
+          pendingMinerJobs.delete(jobId);
+          const b = $('miner-eval-box');
+          if (b) b.innerHTML = `<div class="section-card" style="margin:0;background:var(--bg);font-size:12.5px;color:var(--muted)">Žádný externí těžař zrovna neodpověděl — spusť si <strong>YOR Miner Studio</strong> z <a href="./miner.html" style="color:var(--gold)">miner.html</a>!</div>`;
+        }
+      }, 9000);
     };
 
     window.replyToPage = (author, title) => {

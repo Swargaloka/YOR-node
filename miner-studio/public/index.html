@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YOR Miner Studio · DePIN AI Těžební Aplikace</title>
+  <style>
+    :root {
+      --bg:#0b0f17; --surface:#131b28; --card:#182334; --line:rgba(255,255,255,.09);
+      --text:#eef4fb; --muted:#8c9db5; --teal:#3dd6b5; --gold:#f5b938; --green:#38d36c; --red:#ff6464;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; font:14px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+      color:var(--text); background:var(--bg);
+      background-image:radial-gradient(850px 360px at 85% -5%,rgba(245,185,56,.11),transparent 55%);
+    }
+    header {
+      position:sticky; top:0; z-index:20; background:rgba(19,27,40,.94); backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--line); padding:13px 22px;
+      display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+    }
+    .brand { display:flex; align-items:center; gap:11px; }
+    .logo {
+      width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg,var(--teal),var(--gold));
+      color:#0b0f17; font-weight:900; display:grid; place-items:center; font-size:16px;
+    }
+    .wrap { max-width:1360px; margin:0 auto; padding:18px 22px 60px; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+    .kpi { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+    .kpi .lbl { font-size:11.5px; color:var(--muted); }
+    .kpi .val { font-size:22px; font-weight:800; margin-top:4px; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    @media(max-width:980px){ .grid2 { grid-template-columns:1fr; } }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:15px; padding:16px 18px; margin-bottom:16px; }
+    .card h3 { margin:0 0 10px; font-size:15.5px; display:flex; justify-content:space-between; align-items:center; }
+    .field { margin-bottom:10px; }
+    .field label { display:block; font-size:11.5px; color:var(--muted); margin-bottom:4px; }
+    input, select {
+      width:100%; background:var(--bg); border:1px solid var(--line); color:var(--text);
+      padding:8px 11px; border-radius:9px; font:inherit; font-size:13px;
+    }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .btn {
+      background:var(--card); border:1px solid var(--line); color:var(--text);
+      padding:8px 14px; border-radius:10px; font:inherit; font-size:13px; font-weight:700;
+      cursor:pointer; display:inline-flex; align-items:center; gap:6px; text-decoration:none;
+    }
+    .btn.primary { background:var(--teal); color:#071411; border:0; }
+    .btn.gold { background:var(--gold); color:#161002; border:0; }
+    .btn.danger { background:rgba(255,100,100,.18); color:var(--red); border-color:rgba(255,100,100,.4); }
+    .pill { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; }
+    .pill.ok { background:rgba(56,211,108,.16); color:var(--green); }
+    .pill.gold { background:rgba(245,185,56,.16); color:var(--gold); }
+    .pill.teal { background:rgba(61,214,181,.16); color:var(--teal); }
+    .model-item { background:var(--card); border:1px solid var(--line); border-radius:11px; padding:11px 13px; margin-bottom:9px; }
+    .job-item { background:var(--card); border:1px solid var(--line); border-left:3.5px solid var(--teal); border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:12.5px; }
+    code { font-family:ui-monospace,Consolas,monospace; font-size:11.5px; background:rgba(255,255,255,.07); padding:2px 6px; border-radius:5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">⛏️</div>
+      <div>
+        <strong style="font-size:16px">YOR Miner Studio · Veřejný DePIN AI Těžař</strong>
+        <div style="font-size:12px;color:var(--muted)" id="hdr-engine">Detekuji hardware a připojení k těžebnímu poolu…</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span id="pool-pill" class="pill gold">⏳ Připojuji…</span>
+      <button class="btn gold" id="btn-bench">⚡ Otestovat AI úlohu</button>
+      <button class="btn primary" id="btn-toggle-mine">⏸️ Pozastavit těžbu</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="lbl">Vytěženo (Testnet E0)</div><div class="val" id="k-earned" style="color:var(--gold)">0.0000 C</div></div>
+      <div class="kpi"><div class="lbl">Zpracované AI úlohy</div><div class="val" id="k-jobs">0</div></div>
+      <div class="kpi"><div class="lbl">Stínové Honeypoty (100 %)</div><div class="val" id="k-honey" style="color:var(--green)">0 ✓</div></div>
+      <div class="kpi"><div class="lbl">SLA Násobič &amp; Anti-51% Jistina</div><div class="val" id="k-sla" style="color:var(--teal)">2.0×</div></div>
+    </div>
+
+    <div class="grid2">
+      <!-- KONFIGURACE TĚŽAŘE & AI RUNTIME -->
+      <section>
+        <div class="card">
+          <h3>⚙️ Identita Těžaře, SLA &amp; Lokální LLM</h3>
+          <div class="row2">
+            <div class="field"><label>Alias uzlu</label><input id="cfg-alias" /></div>
+            <div class="field"><label>Region</label><input id="cfg-region" /></div>
+          </div>
+          <div class="field"><label>Výplatní adresa YOR (Coin C)</label><input id="cfg-addr" /></div>
+          <div class="row2">
+            <div class="field">
+              <label>SLA Závazek dostupnosti (≥ 98 % uptime)</label>
+              <select id="cfg-sla">
+                <option value="flexible">Flexibilní (1.0× odměna)</option>
+                <option value="months3">3 měsíce SLA (1.3× odměna)</option>
+                <option value="months12">12 měsíců SLA (2.0× odměna)</option>
+                <option value="genesis24">Genesis 24 měsíců (2.4× odměna)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Počet slotů k (J = J₀ · k^1.5)</label>
+              <input id="cfg-slots" type="number" min="1" max="20" value="1" />
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>Lokální AI Runtime URL ('auto' = Ollama / llama.cpp)</label>
+              <input id="cfg-llm" placeholder="auto nebo http://127.0.0.1:8080" />
+            </div>
+            <div class="field">
+              <label>Preferovaný model (volitelné)</label>
+              <input id="cfg-model" placeholder="např. qwen2.5:7b" />
+            </div>
+          </div>
+          <button class="btn primary" id="btn-save-cfg">💾 Uložit nastavení těžaře</button>
+        </div>
+
+        <div class="card">
+          <h3>🖥️ Detekovaný Hardware &amp; Certifikované Vanilla Modely</h3>
+          <div id="hw-box" style="margin-bottom:12px;font-size:13px"></div>
+          <div id="models-box"></div>
+        </div>
+      </section>
+
+      <!-- ŽIVÝ PROUD TĚŽEBNÍCH ÚLOH Z P2P SÍTĚ & HUGGINGFACE INSPEKTOR -->
+      <section>
+        <div class="card">
+          <h3>📡 Živé Těžební Úlohy ze Sítě (<code>yor-mining-pool-v1</code>)</h3>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px">
+            Když kdokoli v mobilní APK nebo na webu klikne na <strong>⛏️ Zhodnotit živým AI těžařem</strong>, tvůj uzel úlohu spočítá, podepíše BIP-340 klíčem a vrátí verdikt do sítě!
+          </div>
+          <div id="jobs-box"></div>
+        </div>
+
+        <div class="card">
+          <h3>🔍 HuggingFace GGUF Průzkumník (BYOM / Vanilla kontrola)</h3>
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <input id="in-hf" value="bartowski/Qwen2.5-7B-Instruct-GGUF" />
+            <button class="btn" id="btn-hf">Načíst GGUF</button>
+          </div>
+          <div id="hf-out" style="font-size:12.5px;color:var(--muted)"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let lastData = null;
+    let formHydrated = false;
+
+    async function refresh() {
+      const r = await fetch('/api/status');
+      const d = await r.json();
+      if (!d.ok) return;
+      lastData = d;
+
+      const c = d.config, hw = d.hardware;
+      $('hdr-engine').textContent = `Aktivní AI engine: ${hw.activeEngine}`;
+      $('pool-pill').className = 'pill ' + (d.isMining && d.openRelaysCount > 0 ? 'ok' : 'gold');
+      $('pool-pill').textContent = d.isMining ? `🟢 Těží v síti (${d.openRelaysCount}/${d.totalRelays} WSS)` : '⏸️ Těžba pozastavena';
+      $('btn-toggle-mine').textContent = d.isMining ? '⏸️ Pozastavit těžbu' : '▶️ Spustit těžbu';
+      $('btn-toggle-mine').className = d.isMining ? 'btn danger' : 'btn primary';
+
+      $('k-earned').textContent = `${Number(c.earnedTestnetC).toFixed(4)} C`;
+      $('k-jobs').textContent = c.jobsCompleted;
+      $('k-honey').textContent = `${c.honeypotsPassed} ✓`;
+      $('k-sla').textContent = `${c.slaMultiplier}× (${c.progressiveSlotCostC} C stake)`;
+
+      if (!formHydrated) {
+        $('cfg-alias').value = c.alias;
+        $('cfg-region').value = c.region;
+        $('cfg-addr').value = c.minerAddress;
+        $('cfg-sla').value = c.sla;
+        $('cfg-slots').value = c.slots;
+        $('cfg-llm').value = c.llmEndpoint;
+        $('cfg-model').value = c.preferredModel;
+        formHydrated = true;
+      }
+
+      const gpuTxt = hw.gpus.length
+        ? hw.gpus.map(g => `${g.name} (${g.vramGB} GB VRAM)`).join(', ')
+        : `CPU / Unified RAM (${hw.ramGB} GB RAM, ${hw.cpus} vláken)`;
+      $('hw-box').innerHTML = `
+        <div class="model-item" style="border-color:rgba(61,214,181,.4)">
+          <div><strong>Hardware:</strong> ${esc(gpuTxt)} · ${esc(hw.platform)}</div>
+          <div style="margin-top:4px"><strong>Doporučený YOR Tier:</strong> <span class="pill teal">${esc(hw.recommendedModel.tier)}</span> · Bezpečný kontext: <code>-c ${hw.recommendedCtx}</code></div>
+          <div style="margin-top:4px;font-size:12px;color:var(--muted)">
+            Ollama (:11434): <b>${hw.ollama.online ? '🟢 Online (' + hw.ollama.models.join(', ') + ')' : '⚪ Nepřipojeno'}</b> ·
+            llama.cpp (:8080): <b>${hw.llamaCpp.online ? '🟢 Online' : '⚪ Nepřipojeno'}</b>
+          </div>
+        </div>`;
+
+      $('models-box').innerHTML = d.certifiedModels.map(m => {
+        const fits = hw.effectiveMemGB >= m.minMemGB;
+        return `
+          <div class="model-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+              <strong>${esc(m.tier)}</strong>
+              <span class="pill ${fits ? 'ok' : 'gold'}">${fits ? '✓ Vhodné pro tvůj HW' : `Vyžaduje ${m.minMemGB} GB`}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px">
+              Rychlý start přes Ollama: <code>ollama run ${esc(m.ollamaTag)}</code><br/>
+              GGUF pro llama.cpp: <code>${esc(m.hfRepo)} / ${esc(m.hfFile)}</code> (${m.sizeGB} GB · základní stake ${m.baseStakeC} C)
+            </div>
+          </div>`;
+      }).join('');
+
+      $('jobs-box').innerHTML = d.recentJobs.map(j => `
+        <div class="job-item">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <strong>${esc(j.title)} <span style="color:var(--muted);font-weight:400">od ${esc(j.requester)}</span></strong>
+            <span class="pill ok">+${j.earnedC} C · ${j.latencyMs} ms ${j.isHoneypot ? '· 🍯 Honeypot OK' : ''}</span>
+          </div>
+          <div style="margin-top:5px;color:#d6e2f0">${esc(j.output)}</div>
+          <div style="margin-top:4px;font-size:11px;color:var(--muted)">Engine: ${esc(j.engine)} · ${new Date(j.completedAt).toLocaleTimeString('cs-CZ')}</div>
+        </div>`).join('') || '<div style="color:var(--muted);font-size:13px">Čekám na příchozí AI úlohy z P2P sítě… Klikni nahoře na <strong>⚡ Otestovat AI úlohu</strong> nebo pošli požadavek z mobilní YOR appky!</div>';
+    }
+
+    $('btn-save-cfg').onclick = async () => {
+      await fetch('/api/config', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          alias: $('cfg-alias').value,
+          region: $('cfg-region').value,
+          minerAddress: $('cfg-addr').value,
+          sla: $('cfg-sla').value,
+          slots: Number($('cfg-slots').value),
+          llmEndpoint: $('cfg-llm').value,
+          preferredModel: $('cfg-model').value,
+        }),
+      });
+      formHydrated = false;
+      await refresh();
+    };
+
+    $('btn-toggle-mine').onclick = async () => {
+      await fetch('/api/mining/toggle', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: !(lastData?.isMining) }),
+      });
+      await refresh();
+    };
+
+    $('btn-bench').onclick = async () => {
+      $('btn-bench').textContent = '⏳ Počítám…';
+      await fetch('/api/mining/self-test', { method: 'POST' });
+      $('btn-bench').textContent = '⚡ Otestovat AI úlohu';
+      await refresh();
+    };
+
+    $('btn-hf').onclick = async () => {
+      $('hf-out').textContent = 'Načítám z HuggingFace…';
+      const r = await fetch('/api/hf/inspect', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ repo: $('in-hf').value }),
+      });
+      const d = await r.json();
+      if (!d.ok) { $('hf-out').textContent = 'Chyba: ' + d.error; return; }
+      $('hf-out').innerHTML = `<strong>${esc(d.info.repoId)}</strong> (⬇️ ${d.info.downloads.toLocaleString()})<br/>` +
+        d.info.ggufs.map(f => `<code>${esc(f)}</code>`).join(' ');
+    };
+
+    refresh();
+    setInterval(refresh, 4000);
+  </script>
+</body>
+</html>
