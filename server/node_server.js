@@ -358,6 +358,7 @@ const server = http.createServer(async (req, res) => {
         '.js': 'application/javascript; charset=utf-8',
         '.css': 'text/css; charset=utf-8',
         '.json': 'application/json; charset=utf-8',
+        '.wasm': 'application/wasm',
       }[ext] || 'application/octet-stream';
       res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'no-store' });
       fs.createReadStream(safePath).pipe(res);

@@ -1,6 +1,6 @@
 {
-  "versionCode": 3,
-  "versionName": "0.3.0",
+  "versionCode": 4,
+  "versionName": "0.4.0",
   "apkUrl": "https://github.com/Swargaloka/YOR-node/releases/latest/download/yor-node-android.apk",
-  "notes": "Moderní mobilní design (spodní navigace, vizuální karty, plovoucí + editor) a 1-klik aktualizace přímo v aplikaci bez odinstalace."
+  "notes": "Skutečné Rust Post-Quantum Wasm jádro v mobilu! Kialo AI Aréna (17 detektorů), Peněženka T-CZK/C & K-Index, ZOK Generátor družstva, 7denní Crucible a Shamir 3-z-5 obnova trezoru."
 }
