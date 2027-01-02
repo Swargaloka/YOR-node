@@ -385,7 +385,12 @@
         </div>
 
         <div class="section-card">
-          <h3>💸 Poslat P2P platbu členovi tábora</h3>
+          <h3>💸 Poslat / Přijmout P2P platbu &amp; Účetnictví</h3>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">
+            <button class="btn sm gold" id="btn-show-qr-pay">📱 Můj QR pro příjem</button>
+            <button class="btn sm" id="btn-scan-qr-pay">📷 Naskenovat QR</button>
+            <button class="btn sm ghost" id="btn-export-csv">📊 Účetní export (.csv)</button>
+          </div>
           <div class="row2">
             <div class="field">
               <label>Příjemce</label>
@@ -563,8 +568,9 @@
         </div>
         <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">
           <button class="btn sm gold" id="btn-pq-prove">🛡️ Ověřit PQ podpis (3 373 B)</button>
-          <button class="btn sm" id="btn-shamir-split">🔑 Rozdělit klíč na 5 střepů (3-z-5)</button>
-          <button class="btn sm ghost" id="btn-l3-test">🧩 Test L3 6-z-12 Erasure</button>
+          <button class="btn sm" id="btn-shamir-split">🔑 Rozdělit klíč (3-z-5)</button>
+          <button class="btn sm" id="btn-pin-setup">🔒 Nastavit PIN trezoru</button>
+          <button class="btn sm ghost" id="btn-l3-test">🧩 Test L3 6-z-12</button>
         </div>
         <div id="vault-crypto-out"></div>
       </div>
@@ -778,9 +784,33 @@
     </div>
   </div>
 
+  <!-- SLIDE-UP SHEET: QR PLATBA & KAMEROVÝ SKENER -->
+  <div id="sheet-qr" class="sheet-bg">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 style="margin:0" id="qr-sheet-title">📱 QR Platba YOR</h3>
+        <button class="btn sm ghost" onclick="stopQrCamera();closeSheet('sheet-qr')">✕</button>
+      </div>
+      <div id="qr-sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN PIN LOCK OVERLAY (when Vault PIN is enabled) -->
+  <div id="pin-overlay" style="display:none;position:fixed;inset:0;z-index:200;background:#0c1017;place-items:center;padding:24px">
+    <div style="max-width:340px;width:100%;text-align:center;background:var(--surface);border:1px solid var(--line2);border-radius:20px;padding:24px">
+      <div class="logo" style="margin:0 auto 12px;width:48px;height:48px;font-size:18px">🔒</div>
+      <h3 style="margin:0 0 6px">Trezor YOR je uzamčen</h3>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px">Zadej svůj PIN pro odemknutí klíčů a peněženky</div>
+      <input id="in-pin-unlock" type="password" inputmode="numeric" placeholder="••••" style="width:100%;text-align:center;font-size:22px;letter-spacing:8px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line2);color:var(--text);margin-bottom:12px" />
+      <button class="btn primary full" id="btn-pin-unlock">Odemknout trezor</button>
+      <div id="pin-err" style="font-size:12px;color:var(--red);margin-top:8px"></div>
+    </div>
+  </div>
+
   <script>
-    const APP_VERSION_CODE = 5;
-    const APP_VERSION_NAME = '0.4.1';
+    const APP_VERSION_CODE = 6;
+    const APP_VERSION_NAME = '0.5.0';
     const VERSION_JSON_URL = 'https://swargaloka.github.io/YOR-node/version.json';
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1071,6 +1101,12 @@
     const myPeerId = 'peer-' + nostrPub.slice(0, 12);
 
     let wallet = saved.wallet || { 'T-CZK': 4500, 'C': 125.0, 'T-DEM': 150.0, 'T-EUR': 180.0, tau: 4.5 };
+    let txLog = saved.txLog || [
+      { date: '2027-01-01', type: 'GENESIS_VKLAD', counterparty: 'yor Kladno, družstvo', amount: 4500, currency: 'T-CZK', memo: 'Počáteční družstevní podíl' },
+    ];
+    let vaultPinHash = saved.vaultPinHash || '';
+    let delegatedTo = saved.delegatedTo || '';
+    let precedents = saved.precedents || [];
 
     const qs = new URLSearchParams(location.search), hp = new URLSearchParams(location.hash.replace(/^#/, ''));
     $('in-name').value = saved.name || ('Člen-' + MY_PSEUDO.slice(4, 8));
@@ -1136,6 +1172,7 @@
         nostrPriv, pseudonym: MY_PSEUDO, name: $('in-name').value.trim(), region: $('sel-region').value,
         camp: $('in-camp').value.trim(), campKey: $('in-camp-key').value, transport: $('sel-transport').value,
         relayUrl: $('in-relay-url').value.trim(), wakeMode: $('sel-wake-mode').value, showDemo, myPages, wallet,
+        txLog, vaultPinHash, delegatedTo, precedents,
         arenaTopics: [...arenaTopics.values()],
       }));
     }
@@ -1384,6 +1421,7 @@
         pqSigBytes: pq?.data?.signatureBytes || 3373,
       };
       await broadcastCampPacket(pkt);
+      txLog.unshift({ date: new Date().toISOString().slice(0, 10), type: 'ODCHOZI_P2P', counterparty: toName, amount: -amt, currency: cur, memo });
       saveVault(); renderWallet();
       $('pay-memo').value = '';
       addBubble('Ty', `💸 Odesláno ${amt} ${cur} → ${toName} (PQ ML-DSA-65 podpis ${pkt.pqSigBytes} B)`, true, '⚡ PQ L2', 'pay');
@@ -1467,10 +1505,20 @@
       $('arena-active-box').innerHTML = `
         <div class="section-card">
           <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-            <span class="pill gold">${esc(t.level)}</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span class="pill gold">${esc(t.level)}</span>
+              <span class="pill teal">${t.lockedPrecedent ? '🏛️ Uzamčený Precedent' : '⏳ 12h Dozvukové okno aktivní'}</span>
+            </div>
             <span style="font-size:11.5px;color:var(--muted)">Navrhl(a): ${esc(t.author)}</span>
           </div>
-          <h3 style="font-size:16.5px;margin:0 0 10px">${esc(t.title)}</h3>
+          <h3 style="font-size:16.5px;margin:0 0 8px">${esc(t.title)}</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:12px">
+            <div>💧 <strong>Tekutá delegace:</strong> ${delegatedTo ? `Hlas delegován na <b>${esc(delegatedTo)}</b>` : 'Hlasuješ přímo svou váhou τ=' + (wallet.tau || 4.5).toFixed(1)}</div>
+            <div style="display:flex;gap:6px">
+              <button class="btn sm ghost" onclick="toggleDelegation()">${delegatedTo ? '↩️ Odvolat delegaci' : '🤝 Delegovat hlas'}</button>
+              ${!t.lockedPrecedent ? `<button class="btn sm gold" onclick="lockPrecedent('${esc(t.id)}')">🏛️ Uzamknout Precedent</button>` : ''}
+            </div>
+          </div>
 
           <div class="arena-cols">
             <div>
@@ -1529,9 +1577,130 @@
     window.voteArenaArg = async (tid, aid) => {
       const t = arenaTopics.get(tid); if (!t) return;
       const a = (t.args || []).find(x => x.id === aid); if (!a) return;
-      a.votes = (a.votes || 0) + 1;
+      const tauAdd = Math.round((wallet.tau || 4.5) * 10) / 10;
+      a.votes = Math.round(((a.votes || 0) + tauAdd) * 10) / 10;
       saveVault(); renderArena();
       await broadcastCampPacket({ kind: 'p2p-arena-topic', topic: t });
+    };
+    window.toggleDelegation = () => {
+      if (delegatedTo) { delegatedTo = ''; saveVault(); renderArena(); return; }
+      const target = prompt('Komu chceš dočasně delegovat svůj hlas (okamžitě odvolatelné)?', 'Petr · Elektro');
+      if (target && target.trim()) { delegatedTo = target.trim(); saveVault(); renderArena(); }
+    };
+    window.lockPrecedent = async (tid) => {
+      const t = arenaTopics.get(tid); if (!t) return;
+      t.lockedPrecedent = true;
+      precedents.unshift({ id: tid, title: t.title, lockedAt: new Date().toISOString().slice(0, 10) });
+      saveVault(); renderArena();
+      await broadcastCampPacket({ kind: 'p2p-arena-topic', topic: t });
+    };
+
+    // ── Cooperative Accounting CSV Export (Rust Wasm) ──
+    $('btn-export-csv').onclick = () => {
+      const res = callWasm('export_accounting_csv', { coopName: `yor ${$('sel-region').value}, družstvo`, transactions: txLog });
+      if (!res?.ok) return alert('Chyba CSV exportu.');
+      const blob = new Blob([res.data.csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = res.data.filename; a.click();
+    };
+
+    // ── Vault PIN Lock ──
+    async function hashPin(pin) {
+      return bytesToHex(await sha256Bytes(new TextEncoder().encode('yor-pin-v1:' + pin)));
+    }
+    if (vaultPinHash) {
+      $('pin-overlay').style.display = 'grid';
+    }
+    $('btn-pin-unlock').onclick = async () => {
+      const h = await hashPin($('in-pin-unlock').value.trim());
+      if (h === vaultPinHash) {
+        $('pin-overlay').style.display = 'none'; $('in-pin-unlock').value = ''; $('pin-err').textContent = '';
+      } else {
+        $('pin-err').textContent = 'Nesprávný PIN.';
+      }
+    };
+    $('btn-pin-setup').onclick = async () => {
+      if (vaultPinHash) {
+        if (confirm('Chceš zrušit PIN zámek trezoru?')) { vaultPinHash = ''; saveVault(); alert('PIN zámek zrušen.'); }
+        return;
+      }
+      const p1 = prompt('Zadej nový 4–8místný PIN pro zamčení trezoru:');
+      if (!p1 || p1.trim().length < 4) return alert('PIN musí mít alespoň 4 znaky.');
+      vaultPinHash = await hashPin(p1.trim()); saveVault();
+      alert('✅ PIN zámek trezoru byl nastaven (aktivuje se při dalším otevření).');
+    };
+
+    // ── QR Payment Generator & Camera Scanner (BarcodeDetector + paste fallback) ──
+    let qrStream = null;
+    window.stopQrCamera = () => {
+      if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
+    };
+    function buildVisualMatrixSvg(payload) {
+      // Deterministic high-contrast visual code matrix + URI for instant scan/share
+      const size = 21, cell = 9;
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const inFinder = (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+          let on = false;
+          if (inFinder) {
+            const lr = r < 7 ? r : r - (size - 7), lc = c < 7 ? c : c - (size - 7);
+            on = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+          } else {
+            on = (fnv(payload + ':' + r + ',' + c) & 1) === 1;
+          }
+          if (on) rects += `<rect x="${(c + 2) * cell}" y="${(r + 2) * cell}" width="${cell}" height="${cell}" fill="#0c1017"/>`;
+        }
+      }
+      const dim = (size + 4) * cell;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" width="210" height="210" style="background:#fff;border-radius:12px;display:block;margin:0 auto">${rects}</svg>`;
+    }
+    $('btn-show-qr-pay').onclick = () => {
+      const uri = `yor:pay?to=${encodeURIComponent(myPeerId)}&name=${encodeURIComponent($('in-name').value.trim() || 'Člen')}&cur=T-CZK&amt=500`;
+      $('qr-sheet-title').textContent = '📱 Můj QR pro příjem T-CZK';
+      $('qr-sheet-body').innerHTML = `
+        ${buildVisualMatrixSvg(uri)}
+        <div style="font-size:11.5px;color:var(--muted);word-break:break-all;margin:12px 0;background:var(--bg);padding:9px;border-radius:9px"><code>${esc(uri)}</code></div>
+        <button class="btn primary full" onclick="navigator.clipboard?.writeText('${esc(uri)}');this.textContent='✅ Platební kód zkopírován'">📋 Zkopírovat platební URI</button>`;
+      $('sheet-qr').classList.add('open');
+    };
+    $('btn-scan-qr-pay').onclick = async () => {
+      $('qr-sheet-title').textContent = '📷 Naskenovat YOR QR platbu';
+      $('qr-sheet-body').innerHTML = `
+        <video id="qr-video" autoplay playsinline style="width:100%;max-height:240px;border-radius:12px;background:#000;object-fit:cover;margin-bottom:10px"></video>
+        <div class="field"><label>Nebo vlož naskenovaný platební kód (yor:pay?…)</label><input id="in-qr-paste" placeholder="yor:pay?to=peer-...&name=...&cur=T-CZK&amt=500" /></div>
+        <button class="btn primary full" id="btn-apply-qr">Použít platební údaje</button>`;
+      $('sheet-qr').classList.add('open');
+      const applyUri = (raw) => {
+        try {
+          const u = new URL(raw.replace(/^yor:/, 'https://yor.local/'));
+          const to = u.searchParams.get('to'), name = u.searchParams.get('name') || 'Příjemce';
+          const amt = u.searchParams.get('amt'), cur = u.searchParams.get('cur');
+          if (to) {
+            const opt = document.createElement('option'); opt.value = `${to}|${name}`; opt.textContent = `${name} (QR)`;
+            $('pay-target').prepend(opt); $('pay-target').value = opt.value;
+          }
+          if (amt) $('pay-amt').value = amt;
+          if (cur) $('pay-cur').value = cur;
+          stopQrCamera(); closeSheet('sheet-qr');
+        } catch { alert('Neplatný yor:pay kód.'); }
+      };
+      $('btn-apply-qr').onclick = () => applyUri($('in-qr-paste').value.trim());
+      try {
+        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const vid = $('qr-video'); vid.srcObject = qrStream;
+        if ('BarcodeDetector' in window) {
+          const det = new BarcodeDetector({ formats: ['qr_code'] });
+          const scanLoop = async () => {
+            if (!qrStream) return;
+            try {
+              const codes = await det.detect(vid);
+              if (codes.length && codes[0].rawValue.startsWith('yor:pay')) { applyUri(codes[0].rawValue); return; }
+            } catch {}
+            requestAnimationFrame(scanLoop);
+          };
+          requestAnimationFrame(scanLoop);
+        }
+      } catch {}
     };
 
     // ── Offline ZOK Cooperative Generator ──

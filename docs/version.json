@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
-  "versionName": "0.4.1",
+  "versionCode": 6,
+  "versionName": "0.5.0",
   "apkUrl": "https://github.com/Swargaloka/YOR-node/releases/latest/download/yor-node-android.apk",
   "minerZipUrl": "https://github.com/Swargaloka/YOR-node/releases/latest/download/yor-miner-studio.zip",
-  "notes": "Živé propojení aplikace s veřejnými DePIN AI těžaři (YOR Miner Studio v Node.js) + 1-klik zhodnocení ministránek těžařem v síti."
+  "notes": "Zámek trezoru PINem, QR platby & kamerový skener, účetní CSV export pro česká družstva, 12h dozvukové okno + Tekutá delegace + Precedenční graf v Aréně, GGUF SHA-256 downloader a multi-miner verifikace."
 }
