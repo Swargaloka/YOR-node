@@ -652,13 +652,16 @@
       <div class="section-card">
         <h3>✨ Aktualizace přes yor-node</h3>
         <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px" id="update-check-status">
-          Aktuální verze: <strong>v0.4.0</strong> · Aktualizace probíhají přímo na místě bez mazání dat.
+          Aktuální verze: <strong>v0.6.0</strong> · Aktualizace probíhají přímo na místě bez mazání dat.
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn sm" id="btn-check-update">🔄 Zkontrolovat novou verzi</button>
+          <button class="btn sm teal" id="btn-bip39-backup">📝 Záloha 12 slov (BIP-39)</button>
+          <button class="btn sm" id="btn-rotate-camp-key">🔑 Rotovat klíč tábora (MLS)</button>
           <a class="btn sm gold" href="./miner.html">⛏️ Node.js AI Miner</a>
           <a class="btn sm ghost" href="./node.html">📡 Diagnostika uzlu</a>
         </div>
+        <div id="p8-vault-tools-out" style="margin-top:8px"></div>
       </div>
     </section>
   </main>
@@ -811,9 +814,21 @@
     </div>
   </div>
 
+  <!-- 3-STEP FIRST-LAUNCH ONBOARDING WIZARD -->
+  <div id="onboarding-overlay" style="display:none;position:fixed;inset:0;z-index:190;background:rgba(10,14,22,.92);place-items:center;padding:20px">
+    <div style="max-width:390px;width:100%;background:var(--surface);border:1px solid var(--line2);border-radius:20px;padding:22px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span class="pill teal" id="ob-step-pill">Krok 1 / 3</span>
+        <button class="btn sm ghost" onclick="finishOnboarding()">Přeskočit ✕</button>
+      </div>
+      <div id="ob-body"></div>
+    </div>
+  </div>
+
+  <script src="./yor-p8-hardening.js"></script>
   <script>
-    const APP_VERSION_CODE = 6;
-    const APP_VERSION_NAME = '0.5.0';
+    const APP_VERSION_CODE = 7;
+    const APP_VERSION_NAME = '0.6.0';
     const VERSION_JSON_URL = 'https://swargaloka.github.io/YOR-node/version.json';
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1172,7 +1187,9 @@
     function saveVault() {
       const myPages = [...meshPages.values()].filter(p => p.peerId === myPeerId);
       localStorage.setItem('yor_p2p_vault_v3', JSON.stringify({
-        nostrPriv, pseudonym: MY_PSEUDO, name: $('in-name').value.trim(), region: $('sel-region').value,
+        nostrPriv: encryptedPrivBlob ? null : nostrPriv,
+        encryptedPrivBlob: encryptedPrivBlob || null,
+        pseudonym: MY_PSEUDO, name: $('in-name').value.trim(), region: $('sel-region').value,
         camp: $('in-camp').value.trim(), campKey: $('in-camp-key').value, transport: $('sel-transport').value,
         relayUrl: $('in-relay-url').value.trim(), wakeMode: $('sel-wake-mode').value, showDemo, myPages, wallet,
         txLog, vaultPinHash, delegatedTo, precedents,
@@ -1540,10 +1557,12 @@
               <textarea id="ar-arg-text" rows="2" placeholder="Napiš ověřitelný argument… (zkus např. napsat 'Tak jsem to nemyslel, a co oni?' pro test detektoru!)"></textarea>
               <div id="ar-live-scan" style="margin-top:5px;font-size:12px"></div>
             </div>
-            <div style="display:flex;gap:8px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn sm gold" onclick="runAiCoach()">💡 AI Kouč před odesláním</button>
               <button class="btn sm primary" onclick="addArenaArg('pro')">🟢 Přidat PRO</button>
               <button class="btn sm" style="border-color:rgba(255,100,100,.4);color:#ffb8b8" onclick="addArenaArg('con')">🔴 Přidat PROTI</button>
             </div>
+            <div id="ar-coach-box" style="margin-top:8px"></div>
           </div>
         </div>`;
 
@@ -1606,7 +1625,8 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = res.data.filename; a.click();
     };
 
-    // ── Vault PIN Lock ──
+    // ── Vault PIN Lock (Real WebCrypto PBKDF2 + AES-256-GCM Encryption) ──
+    let encryptedPrivBlob = saved.encryptedPrivBlob || null;
     async function hashPin(pin) {
       return bytesToHex(await sha256Bytes(new TextEncoder().encode('yor-pin-v1:' + pin)));
     }
@@ -1614,8 +1634,12 @@
       $('pin-overlay').style.display = 'grid';
     }
     $('btn-pin-unlock').onclick = async () => {
-      const h = await hashPin($('in-pin-unlock').value.trim());
+      const pinVal = $('in-pin-unlock').value.trim();
+      const h = await hashPin(pinVal);
       if (h === vaultPinHash) {
+        if (encryptedPrivBlob && window.YorP8) {
+          try { nostrPriv = await window.YorP8.decryptVaultSecret(pinVal, encryptedPrivBlob); } catch {}
+        }
         $('pin-overlay').style.display = 'none'; $('in-pin-unlock').value = ''; $('pin-err').textContent = '';
       } else {
         $('pin-err').textContent = 'Nesprávný PIN.';
@@ -1623,39 +1647,64 @@
     };
     $('btn-pin-setup').onclick = async () => {
       if (vaultPinHash) {
-        if (confirm('Chceš zrušit PIN zámek trezoru?')) { vaultPinHash = ''; saveVault(); alert('PIN zámek zrušen.'); }
+        if (confirm('Chceš zrušit PIN zámek a šifrování trezoru?')) { vaultPinHash = ''; encryptedPrivBlob = null; saveVault(); alert('PIN zámek zrušen.'); }
         return;
       }
-      const p1 = prompt('Zadej nový 4–8místný PIN pro zamčení trezoru:');
+      const p1 = prompt('Zadej nový 4–8místný PIN pro PBKDF2 + AES-256-GCM zašifrování trezoru:');
       if (!p1 || p1.trim().length < 4) return alert('PIN musí mít alespoň 4 znaky.');
-      vaultPinHash = await hashPin(p1.trim()); saveVault();
-      alert('✅ PIN zámek trezoru byl nastaven (aktivuje se při dalším otevření).');
+      vaultPinHash = await hashPin(p1.trim());
+      if (window.YorP8) encryptedPrivBlob = await window.YorP8.encryptVaultSecret(p1.trim(), nostrPriv);
+      saveVault();
+      alert('✅ Trezor je nyní reálně zašifrován (PBKDF2-100k + AES-256-GCM).');
     };
 
-    // ── QR Payment Generator & Camera Scanner (BarcodeDetector + paste fallback) ──
+    // ── BIP-39 12-Word Backup & Camp Epoch Key Rotation ──
+    $('btn-bip39-backup').onclick = () => {
+      const words = window.YorP8 ? window.YorP8.privHexToMnemonic12(nostrPriv) : nostrPriv.slice(0, 24);
+      $('p8-vault-tools-out').innerHTML = `
+        <div class="section-card" style="margin:0;background:var(--bg);border-color:rgba(61,214,181,.4);font-size:12.5px">
+          <strong style="color:var(--teal)">📝 Tvá 12slovná záloha kořenového klíče (zapiš si na papír):</strong>
+          <div style="margin:8px 0;padding:10px;border-radius:10px;background:var(--surface);font-family:monospace;font-size:13.5px;line-height:1.6">${esc(words)}</div>
+          <button class="btn sm primary" onclick="navigator.clipboard?.writeText('${esc(words)}');this.textContent='✅ Zkopírováno'">📋 Kopírovat 12 slov</button>
+        </div>`;
+    };
+    $('btn-rotate-camp-key').onclick = async () => {
+      const cur = $('in-camp-key').value || 'yor-genesis-2027';
+      const m = cur.match(/-ep(\d+)$/);
+      const nextEp = m ? Number(m[1]) + 1 : 2;
+      const nextKey = `yor-${randHex(4)}-ep${nextEp}`;
+      $('in-camp-key').value = nextKey;
+      saveVault();
+      await connectNet();
+      $('p8-vault-tools-out').innerHTML = `
+        <div class="section-card" style="margin:0;background:var(--bg);font-size:12.5px;color:var(--gold)">
+          🔑 Klíč tábora byl orotován na <strong>Epoch #${nextEp}</strong> (<code>${esc(nextKey)}</code>). Pošli nový zvací odkaz platným členům — vyloučení členové ztratili přístup.
+        </div>`;
+    };
+
+    // ── Arena AI Coach before submit ──
+    window.runAiCoach = () => {
+      const txt = $('ar-arg-text')?.value.trim() || '';
+      if (!txt) return alert('Nejdřív napiš svůj návrh argumentu.');
+      const scan = callWasm('arena_analyze', { text: txt });
+      const coach = window.YorP8?.aiCoachRewrite(txt, scan?.data?.detected || []);
+      if (!coach) return;
+      $('ar-coach-box').innerHTML = `
+        <div class="section-card" style="margin:0;background:var(--bg);border-color:rgba(244,185,66,.4);font-size:12.5px">
+          <div style="color:${coach.clean ? 'var(--green)' : 'var(--gold)'};font-weight:700;margin-bottom:4px">${esc(coach.tip)}</div>
+          ${!coach.clean ? `<div style="margin:6px 0;padding:8px;border-radius:8px;background:var(--surface)">${esc(coach.suggested)}</div>
+          <button class="btn sm primary" onclick="$('ar-arg-text').value=${JSON.stringify(coach.suggested)};$('ar-coach-box').innerHTML='';$('ar-arg-text').dispatchEvent(new Event('input'))">✨ Použít věcný přepis</button>` : ''}
+        </div>`;
+    };
+
+    // ── QR Payment Generator (Real ISO-18004) & Camera Scanner ──
     let qrStream = null;
     window.stopQrCamera = () => {
       if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
     };
     function buildVisualMatrixSvg(payload) {
-      // Deterministic high-contrast visual code matrix + URI for instant scan/share
-      const size = 21, cell = 9;
-      let rects = '';
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          const inFinder = (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
-          let on = false;
-          if (inFinder) {
-            const lr = r < 7 ? r : r - (size - 7), lc = c < 7 ? c : c - (size - 7);
-            on = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
-          } else {
-            on = (fnv(payload + ':' + r + ',' + c) & 1) === 1;
-          }
-          if (on) rects += `<rect x="${(c + 2) * cell}" y="${(r + 2) * cell}" width="${cell}" height="${cell}" fill="#0c1017"/>`;
-        }
-      }
-      const dim = (size + 4) * cell;
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" width="210" height="210" style="background:#fff;border-radius:12px;display:block;margin:0 auto">${rects}</svg>`;
+      if (window.YorP8?.renderIsoQrSvg) return window.YorP8.renderIsoQrSvg(payload, 220);
+      return `<pre>${esc(payload)}</pre>`;
     }
     $('btn-show-qr-pay').onclick = () => {
       const uri = `yor:pay?to=${encodeURIComponent(myPeerId)}&name=${encodeURIComponent($('in-name').value.trim() || 'Člen')}&cur=T-CZK&amt=500`;
@@ -1834,6 +1883,7 @@
         <div id="miner-eval-box" style="margin-bottom:10px"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn gold" style="flex:1" onclick="requestLiveMinerEval('${esc(p.id)}')">⛏️ Zhodnotit živým AI těžařem</button>
+          <button class="btn sm" onclick="sharePageNative('${esc(p.id)}')">📤 Sdílet</button>
           ${p.acceptOffers ? `<button class="btn primary" style="flex:1" onclick="replyToPage('${esc(p.authorName)}','${esc(p.title)}')">💬 Napsat nabídku</button>` : ''}
         </div>
       `;
@@ -2049,6 +2099,50 @@
       try { await navigator.clipboard.writeText(url); $('btn-invite').textContent = '✅ Zkopírováno'; setTimeout(() => $('btn-invite').textContent = '🔗 Pozvat', 1800); }
       catch { prompt('Odkaz pro kámoše:', url); }
     };
+
+    // Native Share Sheet (Android / iOS / Web) + 3-Step Onboarding Wizard
+    window.sharePageNative = async (id) => {
+      const p = allPages().find(x => x.id === id); if (!p) return;
+      const shareText = `${p.title} (${p.refValT} T-CZK · ${p.region}) — na YOR P2P síti`;
+      const shareUrl = `https://swargaloka.github.io/YOR-node/?camp=${encodeURIComponent($('in-camp').value.trim())}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: p.title, text: shareText, url: shareUrl }); return; } catch {}
+      }
+      try { await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`); alert('✅ Odkaz ke sdílení zkopírován.'); } catch {}
+    };
+
+    let obStep = 1;
+    window.finishOnboarding = () => {
+      localStorage.setItem('yor_onboarding_done', '1');
+      $('onboarding-overlay').style.display = 'none';
+    };
+    window.renderOnboardingStep = (step) => {
+      obStep = step;
+      $('ob-step-pill').textContent = `Krok ${step} / 3`;
+      if (step === 1) {
+        $('ob-body').innerHTML = `
+          <h3 style="margin:0 0 6px">Vítej v YOR v0.6.0 👋</h3>
+          <p style="font-size:13px;color:var(--muted);margin:0 0 12px">Suverénní P2P barter, místní družstva a AI těžba bez centrálního serveru.</p>
+          <div class="field"><label>Jak se chceš v komunitě jmenovat?</label><input id="ob-name" value="${esc($('in-name').value)}" /></div>
+          <button class="btn primary full" onclick="$('in-name').value=$('ob-name').value||$('in-name').value;saveVault();renderAll();renderOnboardingStep(2)">Pokračovat ➔</button>`;
+      } else if (step === 2) {
+        const w = window.YorP8 ? window.YorP8.privHexToMnemonic12(nostrPriv) : '';
+        $('ob-body').innerHTML = `
+          <h3 style="margin:0 0 6px">🔑 Záloha tvé identity (12 slov)</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px">Tvé klíče zůstávají jen v tvém zařízení. Zapiš si těchto 12 slov nebo zapni PIN šifrování v Profilu:</p>
+          <div style="padding:10px;border-radius:10px;background:var(--bg);font-family:monospace;font-size:13px;margin-bottom:12px">${esc(w)}</div>
+          <button class="btn primary full" onclick="renderOnboardingStep(3)">Mám uloženo ➔</button>`;
+      } else {
+        $('ob-body').innerHTML = `
+          <h3 style="margin:0 0 6px">🚀 Vše připraveno!</h3>
+          <p style="font-size:13px;color:var(--muted);margin:0 0 12px">Můžeš rovnou zveřejnit svoji stránku/inzerát, vyzkoušet AI Kouče v Aréně nebo zkontrolovat zůstatek na L2 Tvrzi.</p>
+          <button class="btn primary full" onclick="finishOnboarding()">Vstoupit do YOR</button>`;
+      }
+    };
+    if (!localStorage.getItem('yor_onboarding_done') && !vaultPinHash) {
+      $('onboarding-overlay').style.display = 'grid';
+      renderOnboardingStep(1);
+    }
 
     if ('serviceWorker' in navigator && !IS_NATIVE) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});

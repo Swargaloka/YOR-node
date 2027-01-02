@@ -1,7 +1,7 @@
 {
   "versionCode": 6,
-  "versionName": "0.5.0",
+  "versionName": "0.6.0-web",
   "apkUrl": "https://github.com/Swargaloka/YOR-node/releases/latest/download/yor-node-android.apk",
   "minerZipUrl": "https://github.com/Swargaloka/YOR-node/releases/latest/download/yor-miner-studio.zip",
-  "notes": "Zámek trezoru PINem, QR platby & kamerový skener, účetní CSV export pro česká družstva, 12h dozvukové okno + Tekutá delegace + Precedenční graf v Aréně, GGUF SHA-256 downloader a multi-miner verifikace."
+  "notes": "v0.6.0 P8 Hardening Sprint (Web PWA + Miner Studio + Tvrz Node): Skutečný ISO-18004 QR enkodér, PBKDF2-100k + AES-256-GCM šifrovaný trezor, 12slovná BIP-39 záloha, Epoch rotace klíče tábora, AI Kouč v Aréně, 3krokový Onboarding, nativní Share Sheet, anti-death-spiral RCR haircut, MiCA/ZOK § 556 veto, temp=0 sémantický konsenzus a L2 Sequencer + L3 Offline Mailbox."
 }
