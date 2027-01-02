@@ -646,6 +646,26 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
+    if (p === '/api/attestation' && req.method === 'GET') {
+      const hw = await detectHardwareAndRuntimes();
+      const vendor = hw.gpus.some((g) => /H100|A100|RTX/i.test(g.name))
+        ? 'NvidiaConfidentialCompute'
+        : process.platform === 'darwin'
+          ? 'AppleSecureEnclave'
+          : 'SoftwareSimulatedTestnet';
+      const payload = {
+        minerAddress: minerCfg.minerAddress,
+        alias: minerCfg.alias,
+        vendor,
+        gpuModel: hw.gpus[0]?.name || `CPU/${hw.cpus}c`,
+        unifiedMemoryGB: Math.round(hw.effectiveMemGB),
+        tierEligible: hw.effectiveMemGB >= 128 ? 'Tier3DeepArbitrator' : hw.effectiveMemGB >= 48 ? 'Tier2SemanticArena' : 'Tier1FastFilter',
+        issuedUnix: Math.floor(Date.now() / 1000),
+      };
+      const signed = signNostrEvent(minerCfg.privHex, minerCfg.pubHex, 24247, [['t', 'yor-hw-attestation']], JSON.stringify(payload));
+      return sendJson(res, 200, { ok: true, attestation: payload, schnorrProof: { id: signed.id, pubkey: signed.pubkey, sig: signed.sig } });
+    }
+
     if (p === '/api/models/download' && req.method === 'POST') {
       const { repo, file } = await readJson(req);
       if (!repo || !file) return sendJson(res, 400, { ok: false, error: 'Chybí repo nebo file.' });

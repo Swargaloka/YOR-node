@@ -1,0 +1,38 @@
+services:
+  yor-webrtc-relay:
+    build: ../..
+    container_name: yor_tvrz_webrtc_relay
+    restart: unless-stopped
+    environment:
+      - YOR_NODE_PORT=9481
+      - YOR_NODE_NAME=${YOR_NODE_NAME:-yor-kladno-tvrz-01}
+      - YOR_NODE_REGION=${YOR_NODE_REGION:-CZ-Stredocesky}
+    expose:
+      - "9481"
+
+  # Automatic HTTPS & WSS TLS certificate via Let's Encrypt for WebRTC browsers & Android APK
+  caddy-wss:
+    image: caddy:2-alpine
+    container_name: yor_tvrz_caddy_tls
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    command: caddy reverse-proxy --from ${YOR_DOMAIN:-node.yor-kladno.cz} --to yor-webrtc-relay:9481
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # Sovereign Community Coturn TURN/STUN Relay (100% 4G/5G symmetric NAT traversal without Google STUN)
+  yor-coturn:
+    image: coturn/coturn:latest
+    container_name: yor_tvrz_coturn
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./turnserver.conf:/etc/coturn/turnserver.conf:ro
+    command: ["-c", "/etc/coturn/turnserver.conf", "--realm=${YOR_DOMAIN:-node.yor-kladno.cz}", "--static-auth-secret=${YOR_TURN_SECRET:-change_me_turn_secret_2027}"]
+
+volumes:
+  caddy_data:
+  caddy_config:
